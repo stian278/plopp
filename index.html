@@ -3325,7 +3325,7 @@ $("full").addEventListener("click", async () => {
 async function wake() { try { await navigator.wakeLock?.request("screen"); } catch { } }
 
 /* ---------- App: lagrer hele spillet på enheten, så det virker uten nett, og bytter selv til ny versjon ---------- */
-const VERSJON = 7;      // økes med én i hver commit, og vises på siden for voksne
+const VERSJON = 8;      // økes med én i hver commit, og vises på siden for voksne
 let nyVersjon = false;
 function byttVersjon() { if (!nyVersjon || V.til || V.k || !$("voksen").hidden || D.fullscreenElement || D.webkitFullscreenElement) return; nyVersjon = false; location.reload(); }      // bare på startsiden, og ikke i fullskjerm, for den ville blitt lukket
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
