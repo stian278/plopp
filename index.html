@@ -61,12 +61,15 @@
   #sound .off { display: none; }
   #sound.muted .on { display: none; }
   #sound.muted .off { display: block; }
+  #info { position: fixed; inset: auto 0 calc(6px + env(safe-area-inset-bottom, 0px)); text-align: center; font: 500 12px/1.4 system-ui, sans-serif; color: #4a2b35; pointer-events: none; transition: opacity .25s; }
+  body:not([data-scene="meny"]) #info { opacity: 0; }
   body[data-scene="meny"] .i-spill { opacity: 0; pointer-events: none; visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { .btn.hint { animation: none; } }
 </style>
 </head>
 <body data-scene="meny">
 <canvas id="c"></canvas>
+<p id="info"><span id="versjon"></span> · Stemmen er laget med talesyntese fra Nasjonalbiblioteket.</p>
 
 <button class="btn liten i-spill" id="back" tabindex="-1" aria-label="Tilbake til startsiden">
   <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><path d="M64 14 28 50l36 36"/></svg></button>
@@ -108,7 +111,7 @@ const OPPSETT = {
   oppdragPerRunde: 4,           // antall utrykninger før festen på stasjonen
   dyr: ["katt", "hund", "kanin", "pingvin", "dino", "bamse"],
   opptakstid: 3,                // sekunder når dere lager monsterlyd med mikrofonen
-  stemme: true,                 // leser opp oppdragene hvis nettleseren har en norsk stemme
+  stemme: true,                 // leser opp det som skjer
   volum: 0.6,
 };
 
@@ -148,9 +151,37 @@ function resize() {
 }
 addEventListener("resize", resize); resize();
 
+/* ---------- Den ferdige stemmen: hele setninger, pakket som IMA ADPCM i én fil. Nøkkelen er selve teksten ---------- */
+const Pakke = {
+  klipp: {}, rate: 24000, data: null, apnet: new Map(), klar: null,
+  hent() { return this.klar ??= this.last(); },
+  async last() {
+    try {
+      const [i, b] = await Promise.all(["stemme/stemme.json", "stemme/stemme.bin"].map(f => fetch(f).then(s => { if (!s.ok) throw new Error(f); return s; })));
+      const { rate, klipp } = await i.json(); this.data = new Uint8Array(await b.arrayBuffer()); this.rate = rate; this.klipp = klipp;
+    } catch { }      // uten filene leser nettleserens stemme alt
+  },
+  har(k) { return Object.hasOwn(this.klipp, k); },
+  gi(k) {
+    if (!this.apnet.has(k)) { if (this.apnet.size > 40) this.apnet.delete(this.apnet.keys().next().value); this.apnet.set(k, this.pakkUt(...this.klipp[k])); }
+    return this.apnet.get(k);
+  },
+  steg: [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767],
+  pakkUt(fra, antall) {
+    const ut = new Float32Array(antall); let p = 0, i = 0;
+    for (let n = 0; n < antall; n++) {
+      const k = this.data[fra + (n >> 1)] >> (4 * (n & 1)) & 15, s = this.steg[i], e = (s >> 3) + (k & 4 ? s : 0) + (k & 2 ? s >> 1 : 0) + (k & 1 ? s >> 2 : 0);
+      p = clamp(k & 8 ? p - e : p + e, -32768, 32767); i = clamp(i + (k & 4 ? 2 * (k & 3) + 2 : -1), 0, 88); ut[n] = p / 32768;
+    }
+    return ut;
+  },
+};
+const vent = ms => new Promise(ok => setTimeout(ok, ms));
+const navnene = () => OPPSETT.navn.length ? { t: OPPSETT.navn.join(" og ") + "!", privat: true } : null;
+
 /* ---------- Lyd ---------- */
 const Lyd = {
-  ctx: null, muted: false, stemme: null,
+  ctx: null, muted: false, stemme: null, lokal: null, nr: 0, kilde: null, ytring: null, ledig: 0, snakker: false,
   start() {
     if (this.ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -158,11 +189,11 @@ const Lyd = {
     const c = this.ctx = new AC();
     this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : OPPSETT.volum;
     const comp = c.createDynamicsCompressor(); this.master.connect(comp); comp.connect(c.destination);
-    this.nyBuss();
+    this.effekt = c.createGain(); this.effekt.connect(this.master); this.nyBuss();      // alt unntatt stemmen, så det kan dempes når noen snakker
     const loop = (type, cut) => {
       const o = c.createOscillator(), f = c.createBiquadFilter(), a = c.createGain();
       o.type = type; f.type = "lowpass"; f.frequency.value = cut; a.gain.value = 0;
-      o.connect(f); f.connect(a); a.connect(this.master); o.start(); return { o, a };
+      o.connect(f); f.connect(a); a.connect(this.effekt); o.start(); return { o, a };
     };
     this.engine = loop("sawtooth", 260); this.siren = loop("square", 1500);
     const n = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0);
@@ -171,27 +202,72 @@ const Lyd = {
     const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = n; s.loop = true;
     f.type = "bandpass"; f.frequency.value = 1700; f.Q.value = .5;
     this.water = c.createGain(); this.water.gain.value = 0;
-    s.connect(f); f.connect(this.water); this.water.connect(this.master); s.start();
-    this.finnStemme(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => this.finnStemme();
+    s.connect(f); f.connect(this.water); this.water.connect(this.effekt); s.start();
+    this.finnStemme(); if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = () => this.finnStemme(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }      // iPad slipper bare til stemmen hvis den først brukes i et trykk
   },
   finnStemme() {
     if (!window.speechSynthesis) return;
     const p = v => { const n = v.name + " " + v.voiceURI; return (/natural|neural/i.test(n) ? 8 : /premium/i.test(n) ? 6 : /enhanced/i.test(n) ? 5 : /compact|espeak/i.test(n) ? -2 : 0) + (/^n[bo]/i.test(v.lang) ? 1 : 0); };
     const norske = speechSynthesis.getVoices().filter(v => /^(nb|no|nn)([-_]|$)/i.test(v.lang)).sort((a, b) => p(b) - p(a));      // den mest naturlige først
-    this.stemme = norske[0] || null; this.reserve = norske.find(v => v.localService) || null;
+    this.stemme = norske[0] || null; this.lokal = norske.find(v => v.localService) || null;
   },
-  si(t) {
-    if (!OPPSETT.stemme || this.muted || !this.stemme) return;
-    const snakk = v => {
-      const u = this.ytring = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = .95;
-      u.onerror = e => { if (!v.localService && this.reserve && this.ytring === u && !["interrupted", "canceled"].includes(e.error)) snakk(this.reserve); };
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-    };
-    const v = this.stemme.localService || navigator.onLine && !OPPSETT.navn.length ? this.stemme : this.reserve;      // navn sendes aldri til en stemme på nett
-    if (v) snakk(v);
+
+  /* Bare én stemme om gangen: alt som sies, går gjennom si(), og det nyeste avbryter det forrige. Gir nummeret til den nye ytringen. */
+  stopp() {
+    this.nr++; this.snakker = false; this.demp(false); window.speechSynthesis?.cancel();
+    if (this.kilde) { const { s, a } = this.kilde, n = this.ctx.currentTime; this.kilde = null; a.gain.setTargetAtTime(0, n, .012); try { s.stop(n + .06); } catch { } this.ledig = n + .06; }
+    return this.nr;
+  },
+  demp(paa) { if (this.ctx) this.effekt.gain.setTargetAtTime(paa ? .4 : 1, this.ctx.currentTime, paa ? .05 : .25); },      // musikk og effekter dempes mens noen snakker
+  /* Venter til forrige stemme faktisk har stilnet. cancel() bruker litt tid på iPad og med stemmer på nett. */
+  async stilnet(id) {
+    const t0 = Date.now(), snakker = () => { const s = window.speechSynthesis; return !!s && (s.speaking || s.pending); };
+    while (this.nr === id && ((this.ctx?.state === "running" && this.ctx.currentTime < this.ledig && Date.now() - t0 < 1000) || (snakker() && Date.now() - t0 < 700))) await vent(20);
+  },
+  /* Sier delene etter hverandre, og er ferdig når alt er sagt eller noe annet har tatt over. En del er en tekst, eller { t, privat } for navn. */
+  async si(...deler) {
+    if (!OPPSETT.stemme || this.muted) return;
+    const id = this.stopp(), biter = []; this.snakker = true;
+    await Promise.race([Pakke.hent(), vent(4000)]); if (this.nr !== id) return;      // trykkes det før stemmen er lastet, venter vi litt på den
+    for (const d of deler.flat().filter(Boolean)) {
+      const t = d.t ?? d, sist = biter.at(-1);
+      if (!d.privat && Pakke.har(t)) biter.push({ klipp: Pakke.gi(t) });
+      else if (sist?.tekst && !sist.privat && !d.privat) sist.tekst += " " + t;      // samles, så setningen får riktig melodi. Navnet leses for seg
+      else biter.push({ tekst: t, privat: !!d.privat });
+    }
+    await this.stilnet(id); if (this.nr !== id) return; this.demp(true);
+    for (const b of biter) { await (b.klipp ? this.spill(b.klipp, id) : this.les(b.tekst, b.privat, id)); if (this.nr !== id) return; }
+    this.snakker = false; this.demp(false);
+  },
+  varer(...deler) { return deler.flat().filter(Boolean).reduce((n, d) => n + (Pakke.har(d) ? Pakke.klipp[d][1] / Pakke.rate : (d.t ?? d).length * .055), 0); },      // sekunder
+  spill(data) {
+    if (!this.ctx) return Promise.resolve();
+    return new Promise(ok => {
+      const b = this.ctx.createBuffer(1, data.length, Pakke.rate), s = this.ctx.createBufferSource(), a = this.ctx.createGain();
+      b.getChannelData(0).set(data); s.buffer = b; a.gain.value = 1.4; s.connect(a); a.connect(this.master); this.kilde = { s, a };
+      const slutt = this.ctx.currentTime + b.duration + .3, t0 = Date.now(), ferdig = () => { clearInterval(vakt); if (this.kilde?.s === s) this.kilde = null; ok(); };
+      const vakt = setInterval(() => {      // følger lydklokken, for lyden kan bruke tid på å våkne. Står den helt, stoppes klippet
+        if (this.ctx.currentTime > slutt) ferdig(); else if (Date.now() - t0 > b.duration * 1000 + 5000) { s.stop(); ferdig(); }
+      }, 100);
+      s.onended = ferdig; s.start();
+    });
+  },
+  les(t, privat, id) {
+    const v = this.stemme && (this.stemme.localService || (navigator.onLine && !privat)) ? this.stemme : this.lokal;      // navn sendes aldri til en stemme på nett
+    if (!v) return Promise.resolve();
+    return new Promise(ok => {
+      const u = this.ytring = new SpeechSynthesisUtterance(t), t0 = Date.now(); let stille = 0, startet = false;
+      const ferdig = () => { clearInterval(vakt); ok(); };
+      const vakt = setInterval(() => {      // noen nettlesere glemmer å si fra at de er ferdige, så vi ser etter selv
+        const s = speechSynthesis; stille = s.speaking || s.pending ? 0 : stille + 1;
+        if (this.nr !== id || (stille > 2 && (startet || Date.now() - t0 > 2500))) return ferdig();
+        if (Date.now() - t0 > 15000) { s.cancel(); ferdig(); }
+      }, 150);
+      u.voice = v; u.lang = v.lang; u.rate = .95; u.onstart = () => { startet = true; }; u.onend = u.onerror = ferdig; speechSynthesis.speak(u);
+    });
   },
   mute(m) {
-    this.muted = m; if (m && window.speechSynthesis) speechSynthesis.cancel();
+    this.muted = m; if (m) this.stopp();
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : OPPSETT.volum, this.ctx.currentTime, .03);
   },
   loops(speed, siren, water, time) {
@@ -202,9 +278,9 @@ const Lyd = {
     this.siren.a.gain.setTargetAtTime(siren ? .07 : 0, t, .03);
     this.water.gain.setTargetAtTime(water ? .22 : 0, t, .05);
   },
-  nyBuss() { this.buss = this.ctx.createGain(); this.buss.connect(this.master); },      // toner, sus og opptak går gjennom denne
-  stans() {      // toner ned alt som spilles eller er planlagt
-    if (!this.ctx) return; const b = this.buss; b.gain.setTargetAtTime(0, this.ctx.currentTime, .06); setTimeout(() => b.disconnect(), 600); this.nyBuss();
+  nyBuss() { this.buss = this.ctx.createGain(); this.buss.connect(this.effekt); },      // toner, sus og opptak går gjennom denne
+  stans() {      // toner ned alt som sies, spilles eller er planlagt
+    this.stopp(); if (!this.ctx) return; const b = this.buss; b.gain.setTargetAtTime(0, this.ctx.currentTime, .06); setTimeout(() => b.disconnect(), 600); this.nyBuss();
   },
   stille() { if (this.ctx) for (const a of [this.engine.a, this.siren.a, this.water]) a.gain.setTargetAtTime(0, this.ctx.currentTime, .05); },
   // tone som glir fra f0 til f1
@@ -391,10 +467,8 @@ function nextMission() {
     const chosen = m === 0 ? [spots[0]] : m === 1 ? [spots[1]] : shuffle(spots).slice(0, 2);
     const animals = chosen.slice(0, nA).map((s, i) => ({ ...s, kind: kinds[i % kinds.length], state: "help" }));
     p = { type: "brann", x0, x1, buildings, tree, fires, animals };
-    const hvem = animals.length > 1
-      ? `${DYR[animals[0].kind].navn} og ${DYR[animals[1].kind].navn.toLowerCase()} trenger hjelp!`
-      : `${DYR[animals[0].kind].navn} sitter fast ${animals[0].i}!`;
-    Lyd.si(`Utrykning! Det brenner ${st[0].sier}! ${hvem}`);
+    const [k1, k2] = Object.keys(DYR).filter(k => animals.some(a => a.kind === k)).map(k => DYR[k].navn);      // alltid samme rekkefølge, så stemmen har setningen ferdig
+    Lyd.si(`Utrykning! Det brenner ${st[0].sier}!`, k2 ? `${k1} og ${k2.toLowerCase()} trenger hjelp!` : `${k1} sitter fast ${animals[0].i}!`);
   }
   Lyd.melodi([880, 660, 880, 660], .16, "square");
   S.places.push(p); if (S.places.length > 3) S.places.shift();
@@ -542,7 +616,7 @@ function update(dt) {
     }
     if (!fires.length && p.animals.every(a => a.state === "safe")) {
       setPhase("cheer"); confetti(160); Lyd.melodi(FANFARE);
-      const n = OPPSETT.navn; Lyd.si(pick(["Hurra! Bra jobba", "Fantastisk! Dere klarte det", "Supert samarbeid"]) + (n.length ? ", " + n.join(" og ") : "") + "!");
+      Lyd.si(pick(["Hurra! Bra jobba!", "Fantastisk! Dere klarte det!", "Supert samarbeid!"]), navnene());
     }
   }
   for (const pl of S.places) if (pl.buildings) for (const b of pl.buildings) for (const q of b.people) q.t += dt;
@@ -890,7 +964,7 @@ const STEG = [
   { n: "munn", sier: "Hva slags munn skal det ha?" },
   { n: "armer", sier: "Nå trenger det armer!" },
   { n: "pynt", sier: "Hva skal det ha på hodet?" },
-  { n: "lyd", sier: "Hva sier monsteret?" + (kanTaOpp ? " Trykk på mikrofonen, så lager dere lyden selv!" : "") },
+  { n: "lyd", sier: ["Hva sier monsteret?", kanTaOpp && "Trykk på mikrofonen, så lager dere lyden selv!"] },
 ];
 const plopp = t => t === undefined || t >= 1 ? 1 : 1 - Math.cos(t * 13) * Math.exp(-5.5 * t);      // vokser fram med litt sprett
 
@@ -987,7 +1061,7 @@ function klipp(buf) {      // fjerner stillhet og gjør opptaket passe høyt, nu
 async function taOpp() {
   if (M.opptak || !Lyd.ctx) return;
   const o = M.opptak = { fase: "spor", t: 0 }, m = M.m, as = navigator.audioSession; let strom, klokkeslett;
-  window.speechSynthesis?.cancel();
+  Lyd.stopp();
   try {
     if (as) as.type = "play-and-record";                                   // iPad gir ikke mikrofon i vanlig avspillingsmodus
     strom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
@@ -1052,7 +1126,7 @@ function dans() {
   M.venner = M.venner.filter(v => v.id !== M.m.id).concat({ ...M.m });
   for (const v of M.venner.splice(0, Math.max(0, M.venner.length - 5))) { M.lyder.delete(v.id); Lager.kjor("readwrite", s => s.delete(v.id)); }
   Lager.skriv(M.venner); Lyd.melodi([523, 659, 784, 1047], .08);
-  const n = OPPSETT.navn; Lyd.si("Monsteret er ferdig! Nå danser vi" + (n.length ? ", " + n.join(" og ") : "") + "!");
+  Lyd.si("Monsteret er ferdig! Nå danser vi!", navnene());
 }
 function brol() {      // monsteret brøler, og vennene svarer etter tur
   if (M.ulmer > 0) return; M.ulmer = .5; M.kil = 1; monsterLyd(M.m); const c = scene(); gnist(c.x, c.cy - 40, 26);
@@ -1363,7 +1437,7 @@ function nyDino() {
 const passer = (d, slag) => d.m ? d.m === slag : MAT[slag].f === d.f;
 const mangler = slag => Z.onske?.some(d => d.spist < d.n && passer(d, slag));
 const antall = d => d.n === 1 ? MAT[d.m].tell[0] : TALL[d.n] + " " + MAT[d.m].tell[1];
-const setning = () => Z.onske[0].f ? pick([`Den vil ha noe ${FARGE[Z.onske[0].f].noe}!`, `Nå vil den ha ${FARGE[Z.onske[0].f].mat} mat!`]) : `Den vil ha ${Z.onske.map(antall).join(" og ")}!`;
+const setning = () => Z.onske[0].f ? pick([`Den vil ha noe ${FARGE[Z.onske[0].f].noe}!`, `Nå vil den ha ${FARGE[Z.onske[0].f].mat} mat!`]) : Z.onske.map((d, i) => `${i ? "Og" : "Den vil ha"} ${antall(d)}!`);
 function nesteOnske() {
   if (++Z.onskeNr >= naa().onsker.length) { Z.onske = null; Z.valg = -1; sett("mett"); Lyd.si("Nå er den mett! Klapp den på magen!"); return; }
   Z.onske = naa().onsker[Z.onskeNr]; Z.prikk = 1; sett("spis"); dekk(); Lyd.si(setning());
@@ -1416,7 +1490,7 @@ function framme(f) {      // maten er i munnen
   if (d) {
     d.spist++; Z.spist++; Z.prikk = 0; Z.mat[f.i] = null; Z.tygg = .55; Z.blaeh = 0; sprut(p.x, p.y + 14, 9, [c, c, "#fff3d2"], 170); f = null;
     const n = d.spist, igjen = Z.onske.some(d => d.spist < d.n); Lyd.sus(.09, 1500, .4); Lyd.sus(.09, 1100, .35, .16); Lyd.tone([523, 587, 659, 698, 784][n - 1], [523, 587, 659, 698, 784][n - 1], .3, "triangle", .3, .05);
-    const tall = TALL[n][0].toUpperCase() + TALL[n].slice(1); Lyd.si(tall + (igjen ? "!" : pick(["! Nam nam!", "! Mmm!", "! Det var godt!"])));
+    const tall = TALL[n][0].toUpperCase() + TALL[n].slice(1); Lyd.si(tall + "!", !igjen && pick(["Nam nam!", "Mmm!", "Det var godt!"]));
     if (!igjen) { sett("svelg"); Z.glad = 1; hjerter(p.x, p.y - 60 * sted().s, 9); Lyd.melodi([659, 784, 1047], .1); }
     return;
   }
@@ -1424,7 +1498,7 @@ function framme(f) {      // maten er i munnen
   if (Z.fase !== "spis" || Z.onske.some(d => passer(d, f.slag))) { Lyd.tone(520, 380, .14, "sine", .2); return; }      // riktig slag, men den har fått nok
   Z.blaeh = 1; sprut(p.x, p.y + 20, 8, ["#d8f3f7", "#ffffff", c], 240);
   if (ledig("blaeh", .25)) { for (let i = 0; i < 7; i++) Lyd.tone(260 - i * 10, 170, .05, "sawtooth", .3, i * .05); Lyd.tone(500, 170, .3, "triangle", .25, .1); }
-  if (ledig("feil", 3.5)) Lyd.si("Blæh! Den vil ha " + (Z.onske[0].f ? "noe " + FARGE[Z.onske[0].f].noe : Z.onske.filter(d => d.spist < d.n).map(d => MAT[d.m].tell[d.n > 1 ? 1 : 0].replace(/^(ett|én) /, "")).join(" og ")) + "!");
+  if (ledig("feil", 3.5)) Lyd.si(Z.onske.filter(d => d.spist < d.n).map((d, i) => `${i ? "Og" : "Blæh! Den vil ha"} ${d.f ? "noe " + FARGE[d.f].noe : MAT[d.m].tell[d.n > 1 ? 1 : 0].replace(/^(ett|én) /, "")}!`));
 }
 
 /* ---------- Magen og rapen ---------- */
@@ -1463,7 +1537,7 @@ function update(dt) {
     if (Z.ft >= 2.7 && Z.ft - dt < 2.7) { Lyd.si(pick(["Oi! Unnskyld!", "Oi, for en rap!", "Hihi! Den var stor!"])); Z.glad = 1; for (let i = 0; i < 4; i++) Lyd.tone(820 - i * 50, 640 - i * 40, .08, "triangle", .18, i * .11); }
     if (Z.ft > 5.6) sett("ut");
   }
-  if (fase === "ut") { if (Z.ft < 1.4 && ledig("tramp", .3)) Lyd.tone(110, 45, .2, "sine", .4); if (Z.ft > 1.6) { if (++Z.nr < 3) nyDino(); else { Z.nr = 2; sett("fest"); Z.note = 0; Z.rapT = [9, 9, 9]; konfetti(120); Lyd.melodi(FANFARE, .1); const n = OPPSETT.navn; Lyd.si("Hurra! Alle dinosaurene er mette" + (n.length ? ", " + n.join(" og ") : "") + "! Nå er det rapefest!"); } } }
+  if (fase === "ut") { if (Z.ft < 1.4 && ledig("tramp", .3)) Lyd.tone(110, 45, .2, "sine", .4); if (Z.ft > 1.6) { if (++Z.nr < 3) nyDino(); else { Z.nr = 2; sett("fest"); Z.note = 0; Z.rapT = [9, 9, 9]; konfetti(120); Lyd.melodi(FANFARE, .1); Lyd.si("Hurra! Alle dinosaurene er mette! Nå er det rapefest!", navnene()); } } }
   if (fase === "fest") {
     while (Z.ft > 1.1 && Z.ft < 15.5 && Z.note * S8 < Z.ft - 1.1) { const i = Z.note++ % 16, o = Z.note > 32 ? 1.5 : 1; Lyd.tone(MEL[i] * o, MEL[i] * o, .26, "triangle", .14); if (i % 2 === 0) { Lyd.tone(BASS[i / 2], BASS[i / 2], .3, "triangle", .22); Lyd.tone(140, 45, .13, "sine", .2); } }
     if (Z.ft < 14 && ledig("konf", 2.6)) konfetti(26);
@@ -1729,7 +1803,7 @@ const HAV = (() => {
   const nedover = () => H.fase !== "dykk" ? 0 : (H.faseT < 2.3 ? (H.faseT / 2.3) ** 2 : Math.max(0, 1 - (H.faseT - 2.3) / 2.3) ** 2) * VH * .75;      // havbunnen forsvinner under oss, og en ny kommer opp
 
   /* ---------- Lyd og partikler ---------- */
-  function si(t, viktig = true) { if (!viktig && H.t - H.sagt < 4.5) return; H.sagt = H.t; Lyd.si(t); }
+  function si(t, viktig = true) { if (!viktig && (Lyd.snakker || H.t - H.sagt < 4.5)) return; H.sagt = H.t; Lyd.si(t); }
   const SKALA = [392, 440, 523, 587, 659, 784, 880, 1047];
   function fnis() { if (H.fnisT > 0) return; H.fnisT = .55; for (let i = 0; i < 6; i++) Lyd.tone(900 - i * 40 + (i % 2) * 90, 700 - i * 35, .08, "triangle", .26, i * .09); }
   function part(o) { if (H.parts.length < 350) H.parts.push({ vx: 0, vy: 0, g: 0, life: 1, t: 0, size: 6, col: "#fff", kind: "o", rot: rnd(0, 6), ...o }); }
@@ -1744,19 +1818,19 @@ const HAV = (() => {
     nyeOnsker();
   }
   function nyeOnsker() {
-    const d = DELER[H.del], slag = shuffle(TYPER).slice(0, d.slag); H.onsker = slag.map((type, i) => ({ type, n: 2, har: 0, sprett: 0, inn: -i * .12 }));
+    const d = DELER[H.del], slag = shuffle(TYPER).slice(0, d.slag).sort((a, b) => TYPER.indexOf(a) - TYPER.indexOf(b)); H.onsker = slag.map((type, i) => ({ type, n: 2, har: 0, sprett: 0, inn: -i * .12 }));
     const n = Math.min(d.slag * 5, d.n + (H.del && H.delT < 32 ? 6 : 0)); H.sum = (H.del ? H.sum : 0) + n;      // går det fort unna, vil kisten ha litt mer
     for (let k = n - 2 * d.slag; k > 0;) { const o = pick(H.onsker); if (o.n < 5) { o.n++; k--; } }
     H.delT = 0; H.nySkatt = .3; H.storKlar = 1; H.dyrKlar = H.del ? 1 : 2;
   }
-  function onskeTekst() { const l = H.onsker.map(o => SKATT[o.type].fl); return l.slice(0, -1).join(", ") + " og " + l[l.length - 1]; }
+  function onskeTekst() { const l = H.onsker.map(o => SKATT[o.type].fl); return `Kisten ønsker seg ${l.slice(0, -1).join(", ")} og ${l[l.length - 1]}.`; }
   function delFerdig() {
     H.onsker.forEach((o, i) => gnist(onskeX(i), 50 + TOPP, 8)); H.hopp = 1; H.del++;
     if (H.del === DELER.length) {
       nyFase("full"); H.onsker = []; H.virvel = 0; for (const f of H.fall) regne(f.type, f.x, f.y); H.fall = []; B.har = null; B.plan = ""; B.finger = null;
       Lyd.melodi([523, 659, 784, 1047], .12); si("Nå er kisten helt full!"); return;
     }
-    Lyd.melodi([659, 784, 1047], .1); nyeOnsker(); si(H.del === 1 ? `Så bra! Nå vil kisten ha ${onskeTekst()}.` : "Kisten er nesten full! Bare litt til.");
+    Lyd.melodi([659, 784, 1047], .1); nyeOnsker(); si(H.del === 1 ? ["Så bra!", onskeTekst()] : "Kisten er nesten full! Bare litt til.");
   }
 
   /* ---------- Bobler og skatter ---------- */
@@ -1886,7 +1960,7 @@ const HAV = (() => {
   }
   const LAAT = { mel: [523, 0, 659, 659, 784, 0, 659, 0, 698, 0, 880, 880, 784, 0, 0, 0, 587, 0, 698, 698, 880, 0, 784, 0, 659, 784, 1047, 0, 784, 0, 0, 0], bass: [131, 196, 165, 196, 175, 220, 196, 147, 147, 220, 175, 220, 131, 196, 165, 131] };
   function fest(dt, q) {
-    if (!H.delt && H.faseT > .05) { H.delt = true; H.hopp = 1; H.fontene = 1.3; gnist(q.cx, q.rand - 40, 30); Lyd.melodi(FANFARE, .11); const n = OPPSETT.navn; si("Hurra! Nå er det skattefest på havets bunn" + (n.length ? ", " + n.join(" og ") : "") + "!"); }
+    if (!H.delt && H.faseT > .05) { H.delt = true; H.hopp = 1; H.fontene = 1.3; gnist(q.cx, q.rand - 40, 30); Lyd.melodi(FANFARE, .11); si(["Hurra! Nå er det skattefest på havets bunn!", navnene()]); }
     const t = H.faseT - 1.2; while (t > 0 && H.faseT < 15.4 && H.note * S8 < t + .1) { const i = H.note % 32, d = Math.max(0, H.note * S8 - t); Lyd.tone(LAAT.mel[i], LAAT.mel[i], .28, "triangle", .13, d); if (i % 2 === 0) Lyd.tone(LAAT.bass[i / 2], LAAT.bass[i / 2], .3, "triangle", .22, d); else Lyd.sus(.05, 5200, .05, d); H.note++; }
     H.fontene = Math.max(0, H.fontene - dt); if (H.regn.length < (H.fontene ? 34 : 9) && Math.random() < dt * (H.fontene ? 26 : 5)) regne(pick(TYPER), q.cx + rnd(-60, 60) * q.s, q.rand - 20, H.fontene ? 420 : 300);
     for (const b of H.bobler) if (b.slag !== "tom" && H.faseT > .5 && Math.random() < dt * 1.5) { if (b.slag === "stor") b.hp = 1; sprekk(b); }
@@ -1906,7 +1980,7 @@ const HAV = (() => {
     else if (H.fase === "fest") { H.lokk = Math.max(0, H.lokk - dt * 5); fest(dt, q); }
     else if (H.fase === "dykk") {
       if (H.faseT > 2.3 && !H.delt) { H.delt = true; H.runde++; nyRunde(); }
-      if (H.faseT > 4.6) { H.delt = false; H.dyr = []; nyFase("jakt"); H.idle = 0; H.delT = 0; si(`Se, en ny kiste! Den ønsker seg ${onskeTekst()}.`); }
+      if (H.faseT > 4.6) { H.delt = false; H.dyr = []; nyFase("jakt"); H.idle = 0; H.delT = 0; si(["Se, en ny kiste!", onskeTekst()]); }
     }
     blekk(dt, q); bobleneFlytter(dt, q);
     H.dyr.forEach((d, i) => { const k = 1 - Math.exp(-dt * 2); const dykk = H.fase === "dykk"; d.x = lerp(d.x, dykk ? q.cx + [230, -230, 370, -370][i % 4] : dyrX(i, q), k); d.y = lerp(d.y, !dykk ? q.gulv + 26 * q.s : H.faseT < 3.1 ? VH * .5 + Math.sin(klokke * 2 + i * 2) * 40 : -700, k); d.hopp = Math.max(0, d.hopp - dt); });
@@ -2102,7 +2176,7 @@ const HAV = (() => {
       drawBlekk(0, -r * .03 + Math.sin(klokke * 1.7) * r * .025, r / 172, { lx: Math.sin(klokke * .7) * .8, holder: "krone" });
     },
     start() {
-      if (!H.fase) draw(); H.idle = 0; H.hvalIdle = 0; if (H.fase === "jakt") si(H.kiste.length ? `Fang boblene! Kisten ønsker seg ${onskeTekst()}.` : `Fang boblene, så daler skattene ned i kisten! Den ønsker seg ${onskeTekst()}.`);
+      if (!H.fase) draw(); H.idle = 0; H.hvalIdle = 0; if (H.fase === "jakt") si([H.kiste.length ? "Fang boblene!" : "Fang boblene, så daler skattene ned i kisten!", onskeTekst()]);
     },
     stopp() { B.finger = null; H.forrige.clear(); release(); },
     update, draw, trykk, slipp, modus, knapper: ["big"],
@@ -2285,7 +2359,7 @@ const RACE = (() => {
     } else if (T.fase === "race") {
       const n = Math.min(...T.biler.map(b => b.ball));
       if (n > T.sagt) { T.sagt = n; Lyd.si(["", "Én ballong hver!", "To ballonger hver!", "Tre ballonger! Nå er vi halvveis.", "Fire ballonger hver!", "Fem ballonger! Snart i mål!"][n] || ""); }
-      if (T.biler.every(b => b.imaal)) { fase("inn"); konfetti(90); const n = OPPSETT.navn; Lyd.si("Hurra! Alle kom i mål" + (n.length ? ", " + n.join(" og ") : "") + "!"); }
+      if (T.biler.every(b => b.imaal)) { fase("inn"); konfetti(90); Lyd.si("Hurra! Alle kom i mål!", navnene()); }
     } else if (T.fase === "inn") { if (T.biler.every(b => b.sted === "pall")) { fase("pall"); T.mus = 0; T.note = 0; } }
     else if (T.fase === "pall") {
       if (T.t >= 1 && T.t - dt < 1) Lyd.melodi([523, 0, 659, 0, 784, 1047], .12);
@@ -2732,7 +2806,7 @@ const SKATT = (() => {
   function konfetti(n) { for (let i = 0; i < n; i++) part({ x: rnd(0, VW), y: rnd(-160, -10), vx: rnd(-40, 40), vy: rnd(120, 290), g: 60, life: rnd(2, 3.6), size: rnd(8, 15), kind: "k", col: pick(["#ffd97a", "#7fc9c4", "#fffaf0", "#8fd6a0", "#c8a8f0"]) }); }
 
   /* ---------- Lyd ---------- */
-  const si = s => { Lyd.si(s); P.snakk = .6 + s.length * .055; };
+  const si = (...d) => { Lyd.si(...d); P.snakk = .4 + Lyd.varer(...d); };
   const LETE = [[392, 440, 523, 0, 440, 392, 330, 0, 349, 392, 440, 0, 392], [330, 392, 440, 0, 523, 440, 392, 0, 330, 294, 330, 0, 262], [523, 440, 392, 0, 440, 392, 330, 0, 392, 349, 330, 0, 294]];
   const FESTL = { n: [523, 0, 659, 523, 784, 0, 659, 0, 698, 0, 587, 698, 880, 784, 0, 0, 784, 0, 659, 784, 1047, 0, 784, 0, 698, 659, 587, 494, 523, 0, 523, 0], b: [131, 196, 165, 196, 175, 220, 147, 196], tempo: .2, vol: .12, loop: true };
   const RYDDL = { n: [392, 0, 523, 0, 494, 440, 392, 0, 349, 0, 440, 0, 392, 330, 262, 0], b: [131, 98, 87, 98], tempo: .3, vol: .055, loop: true, sine: true };
@@ -2760,7 +2834,7 @@ const SKATT = (() => {
     else if (T.stokk.length < T.antall + 6) {      // de vi ikke har sett kommer først, de nyeste og de dere ikke hadde hjemme til slutt
       const b = T.brukt, n = Math.max(0, b.length - 8), gml = T.stokk.filter(o => T.hoppet.has(o)); T.stokk = [...T.stokk.filter(o => !T.hoppet.has(o)), ...del(b.slice(0, n)), ...del(b.slice(n)), ...gml]; T.brukt = [];
     }
-    visOppg(T.runde ? "" : "Ahoi! Nå går vi på skattejakt! ", .9);
+    visOppg(T.runde ? "" : "Ahoi! Nå går vi på skattejakt!", .9);
   }
   function visOppg(forst = "", vent = .3) { fase("vis"); T.bVekst = -.25; T.siOm = vent; T.forst = forst; P.vil = 0; P.lx = .8; T.sangVent = 5; }
   function bytt(dir) {
@@ -2791,7 +2865,7 @@ const SKATT = (() => {
   function update(dt) {
     T.t += dt; T.idle += dt; const p = plan(), ned = inp.big || [...inp.keys].some(k => !k.startsWith("Arrow")), dir = (inp.rightEdge ? 1 : 0) - (inp.leftEdge ? 1 : 0);
     for (const k of ["byttVent", "terning", "neiSagt", "holdSagt", "titt"]) T[k] = Math.max(0, T[k] - dt); T.sprett = Math.max(0, T.sprett - dt * 1.7); T.kHopp = Math.max(0, T.kHopp - dt * 1.8); T.bVekst = Math.min(1, T.bVekst + dt * 1.6);
-    if (T.siOm > 0 && (T.siOm -= dt) <= 0) { si((T.forst || "") + op().sier); T.forst = ""; }
+    if (T.siOm > 0 && (T.siOm -= dt) <= 0) { si(T.forst, op().sier); T.forst = ""; }
     if (dir || inp.bigEdge) T.idle = 0;
 
     /* den store knappen: må holdes inne mens ringen fylles, og slippes før neste gang */
@@ -3155,7 +3229,7 @@ Meny.init();
 /* ---------- Bytte mellom startside og spill: boblen vokser til hele skjermen ---------- */
 const V = { k: 0, til: 0, spill: null };
 function aapne(s) { if (V.til) return; V.spill = s; V.til = 1; Fart.nyttSpill(s); document.body.dataset.scene = "spill"; Lyd.tone(260, 900, .4, "sine", .25); wake(); s.start(); $("big").dataset.mode = s.modus?.() || "sirene"; for (const k of ["left", "right", "big"]) { $(k).hidden = s.knapper ? !s.knapper.includes(k) : false; $(k).classList.remove("hint", "down"); } }
-function lukk() { if (!V.til) return; V.til = 0; V.spill.stopp(); Lyd.stans(); window.speechSynthesis?.cancel(); document.body.dataset.scene = "meny"; Meny.idle = 0; Lyd.tone(900, 260, .35, "sine", .2); }
+function lukk() { if (!V.til) return; V.til = 0; V.spill.stopp(); Lyd.stans(); document.body.dataset.scene = "meny"; Meny.idle = 0; Lyd.tone(900, 260, .35, "sine", .2); }
 const iSpill = () => V.til === 1 && V.k === 1;
 
 /* ---------- Styring ---------- */
@@ -3172,7 +3246,7 @@ addEventListener("keydown", e => {
 addEventListener("keyup", e => { inp.keys.delete(e.key); inp.keys.delete(e.code); if (!e.ctrlKey) e.preventDefault(); });
 function release() { inp.keys.clear(); inp.left = inp.right = inp.big = inp.leftEdge = inp.rightEdge = inp.bigEdge = false; inp.ptr = inp.grab = inp.ptrId = null; inp.fingre.clear(); }
 addEventListener("blur", release);
-document.addEventListener("visibilitychange", () => { if (document.hidden) { release(); Lyd.ctx?.suspend(); window.speechSynthesis?.cancel(); } else { Lyd.ctx?.resume(); wake(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { release(); Lyd.stopp(); Lyd.ctx?.suspend(); } else { Lyd.ctx?.resume(); wake(); } });
 addEventListener("contextmenu", e => e.preventDefault());
 
 for (const k of ["left", "right", "big"]) {
@@ -3201,7 +3275,9 @@ addEventListener("pointerup", () => { if (Lyd.ctx && Lyd.ctx.state !== "running"
 for (const el of [cv, $("left"), $("right"), $("big")]) el.addEventListener("touchstart", e => e.preventDefault(), { passive: false });      // ingen lupe eller markering når små fingre holder lenge
 
 $("back").addEventListener("click", lukk);
-$("sound").addEventListener("click", () => { Lyd.mute(!Lyd.muted); $("sound").classList.toggle("muted", Lyd.muted); });
+const lydknapp = av => { Lyd.mute(av); $("sound").classList.toggle("muted", av); try { sessionStorage.setItem("plopp-lydav", av ? "1" : ""); } catch { } };      // huskes når appen laster seg på nytt
+$("sound").addEventListener("click", () => lydknapp(!Lyd.muted));
+try { if (sessionStorage.getItem("plopp-lydav")) lydknapp(true); } catch { }
 const D = document, R = D.documentElement, kanFull = R.requestFullscreen || R.webkitRequestFullscreen;
 $("full").hidden = navigator.standalone || matchMedia("(display-mode: standalone)").matches || !kanFull || !(D.fullscreenEnabled || D.webkitFullscreenEnabled);
 $("full").addEventListener("click", async () => {
@@ -3212,10 +3288,22 @@ $("full").addEventListener("click", async () => {
 });
 async function wake() { try { await navigator.wakeLock?.request("screen"); } catch { } }
 
-/* ---------- App: lagrer hele spillet på enheten, så det virker uten nett ---------- */
-(async () => {
-  try { if (location.protocol.startsWith("http")) { await navigator.serviceWorker.register("sw.js"); await navigator.storage?.persist?.(); } } catch { }
-})();
+/* ---------- App: lagrer hele spillet på enheten, så det virker uten nett, og bytter selv til ny versjon ---------- */
+const VERSJON = 6;      // økes med én i hver commit, og vises nederst på startsiden
+$("versjon").textContent = "Versjon " + VERSJON;
+let nyVersjon = false;
+function byttVersjon() { if (!nyVersjon || V.til || V.k || D.fullscreenElement || D.webkitFullscreenElement) return; nyVersjon = false; location.reload(); }      // bare på startsiden, og ikke i fullskjerm, for den ville blitt lukket
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  const sw = navigator.serviceWorker, forst = !sw.controller; navigator.storage?.persist?.().catch(() => { });
+  sw.register("sw.js").catch(() => { });
+  sw.addEventListener("message", e => { if (e.data === "ny versjon") nyVersjon = true; });
+  sw.addEventListener("controllerchange", () => { if (!forst) nyVersjon = true; });
+  /* iPaden lar appen ligge åpen i bakgrunnen, så den ser også etter ny versjon når den hentes fram, og hvert kvarter mens den er framme */
+  let sist = Date.now();
+  const se = minst => { if (document.hidden || nyVersjon || Date.now() - sist < minst) return; sist = Date.now(); sw.controller?.postMessage("se"); sw.ready.then(r => r.update()).catch(() => { }); };
+  document.addEventListener("visibilitychange", () => se(3e4)); setInterval(() => se(9e5), 6e4);
+}
+Pakke.hent();
 
 /* ---------- Kjør! ---------- */
 /* Går det tregt, prøves lavere skarphet i spillet som er åpent. Blir det ikke raskere, er det iPaden som holder igjen
@@ -3243,6 +3331,7 @@ function bilde(now) {
     klokke += dt; V.k = approach(V.k, V.til, dt * 1.7);
     if (V.k < 1) Meny.update(dt); else { V.spill.update(dt); inp.leftEdge = inp.rightEdge = false; }
   }
+  if (nyVersjon) byttVersjon();
   if (V.k < 1) Meny.draw();
   if (V.k > 0) {
     if (V.k === 1) V.spill.draw();
