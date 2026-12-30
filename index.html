@@ -13,7 +13,7 @@
 <link rel="icon" href="ikoner/ikon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Plopp</title>
-<meta name="claude:search" content="En samling småspill for barn fra 3 år, med boblemeny og uten lesing. I Brannbilen kjører man brannbil, slukker flammer med vann, redder dyr med stige og feirer på brannstasjonen. Papir- og filtstil i rolige farger. Spilles med berøring, tastatur og mus. Barnespill, brannbilspill, samarbeidsspill.">
+<meta name="claude:search" content="En samling småspill for barn fra 3 år, med boblemeny og uten lesing. I Brannbilen kjører man brannbil, slukker flammer med vann, redder dyr med stige og feirer på brannstasjonen. I Monsterverksted bygger man et monster av kropp, farge, øyne, munn, armer, pynt og lyd, og så danser det. Papir- og filtstil i rolige farger. Spilles med berøring, tastatur og mus. Barnespill, brannbilspill, samarbeidsspill.">
 <style>
   :root { --u: 1; --topp: env(safe-area-inset-top, 0px); }
   * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
@@ -40,8 +40,12 @@
   #big { --c: #4f86cf; width: calc(178px * var(--u)); height: calc(178px * var(--u)); right: calc(30px * var(--u)); bottom: calc(30px * var(--u)); }
   #big[data-mode="vann"] { --c: #49b3cf; }
   #big[data-mode="fest"] { --c: #a96bc4; }
+  #big[data-mode="trylle"] { --c: #a96bc4; }
+  #big[data-mode="videre"] { --c: #5aa777; }
+  #big[data-mode="dans"] { --c: #e58a4e; }
+  #big[data-mode="brol"] { --c: #d9665a; }
   #big g { display: none; }
-  #big[data-mode="sirene"] .i-sirene, #big[data-mode="vann"] .i-vann, #big[data-mode="fest"] .i-fest { display: block; }
+  #big[data-mode="sirene"] .i-sirene, #big[data-mode="vann"] .i-vann, #big[data-mode="fest"] .i-fest, #big[data-mode="trylle"] .i-trylle, #big[data-mode="videre"] .i-videre, #big[data-mode="dans"] .i-dans, #big[data-mode="brol"] .i-brol { display: block; }
   .tast { position: absolute; bottom: calc(-14px * var(--u)); height: calc(28px * var(--u)); min-width: calc(34px * var(--u)); border-radius: calc(8px * var(--u)); background: #fffaf0; box-shadow: 0 calc(3px * var(--u)) 0 #cbbfae; display: grid; place-items: center; pointer-events: none; }
   .tast svg { height: 60%; }
   #big .tast { width: 62%; }
@@ -66,17 +70,21 @@
 
 <button class="btn liten i-spill" id="back" tabindex="-1" aria-label="Tilbake til startsiden">
   <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><path d="M64 14 28 50l36 36"/></svg></button>
-<button class="btn kjor i-spill" id="left" tabindex="-1" aria-label="Kjør bakover">
+<button class="btn kjor i-spill" id="left" tabindex="-1" aria-label="Pil venstre">
   <svg viewBox="0 0 100 100"><path d="M58 18 22 50l36 32V64h22V36H58z" fill="currentColor" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/></svg>
   <i class="tast"><svg viewBox="0 0 20 20"><path d="M14 3 5 10l9 7z" fill="#5b5170"/></svg></i></button>
-<button class="btn kjor i-spill" id="right" tabindex="-1" aria-label="Kjør fremover">
+<button class="btn kjor i-spill" id="right" tabindex="-1" aria-label="Pil høyre">
   <svg viewBox="0 0 100 100"><path d="M42 18l36 32-36 32V64H20V36h22z" fill="currentColor" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/></svg>
   <i class="tast"><svg viewBox="0 0 20 20"><path d="M6 3l9 7-9 7z" fill="#5b5170"/></svg></i></button>
-<button class="btn i-spill" id="big" data-mode="sirene" tabindex="-1" aria-label="Sirene, vann eller fyrverkeri">
+<button class="btn i-spill" id="big" data-mode="sirene" tabindex="-1" aria-label="Stor knapp">
   <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
     <g class="i-sirene"><path d="M28 72V54a22 22 0 0 1 44 0v18z" fill="currentColor"/><path d="M20 86h60M50 18V8M22 28l-7-7M78 28l7-7M12 52H5M88 52h7"/></g>
     <g class="i-vann"><path d="M50 8C34 34 22 46 22 63a28 28 0 0 0 56 0C78 46 66 34 50 8z" fill="currentColor" stroke="none"/><path d="M36 64a14 14 0 0 0 12 14" stroke="#49b3cf"/></g>
     <g class="i-fest"><path d="M50 36V10M50 64v26M36 50H10M64 50h26M40 40 22 22M60 60l18 18M60 40l18-18M40 60 22 78"/></g>
+    <g class="i-trylle"><path d="M16 86 52 48" stroke-width="12"/><path d="m64 12 7 16 17 2-13 12 4 17-15-9-15 9 4-17-13-12 17-2z" fill="currentColor" stroke-width="5"/><path d="M22 22v14M15 29h14M84 74v12M78 80h12" stroke-width="6"/></g>
+    <g class="i-videre"><path d="M16 54 40 78 86 26" stroke-width="17"/></g>
+    <g class="i-dans"><path d="M38 74V22l44-8v50" stroke-width="9"/><ellipse cx="27" cy="75" rx="13" ry="10" fill="currentColor"/><ellipse cx="71" cy="65" rx="13" ry="10" fill="currentColor"/></g>
+    <g class="i-brol"><path d="M12 32c22 8 54 8 76 0-2 34-18 54-38 54S14 66 12 32z" fill="currentColor"/><path d="m28 39 7 14 8-12M57 41l8 12 7-14" stroke="#d9665a" fill="#d9665a" stroke-width="4"/><path d="M34 16l-6-10M50 14V3M66 16l6-10"/></g>
   </svg>
   <i class="tast"><svg viewBox="0 0 60 20"><path d="M4 6v8h52V6" fill="none" stroke="#5b5170" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
 <button class="btn liten" id="sound" tabindex="-1" aria-label="Lyd av eller på">
@@ -91,8 +99,7 @@
    Endre en verdi, lagre filen og trykk Ctrl+R i nettleseren.
    ============================================================ */
 const OPPSETT = {
-  tittel: "Plopp",         // står svakt i bakgrunnen på startsiden
-  navn: [],                     // f.eks. ["Ola", "Per"], brukes når stemmen roser dere
+  navn: [],                     // f.eks. ["Ola", "Per"], brukes når stemmen roser dere. NB: filen ligger åpent på GitHub
   bilFarge: "#e2574a",
   stripeFarge: "#ffd97a",
   fart: 430,                    // hvor fort bilen kjører
@@ -100,6 +107,7 @@ const OPPSETT = {
   stigelengde: 400,
   oppdragPerRunde: 4,           // antall utrykninger før festen på stasjonen
   dyr: ["katt", "hund", "kanin", "pingvin", "dino", "bamse"],
+  opptakstid: 3,                // sekunder når dere lager monsterlyd med mikrofonen
   stemme: true,                 // leser opp oppdragene hvis nettleseren har en norsk stemme
   volum: 0.6,
 };
@@ -167,12 +175,19 @@ const Lyd = {
   },
   finnStemme() {
     if (!window.speechSynthesis) return;
-    this.stemme = speechSynthesis.getVoices().find(v => /^(nb|no|nn)\b/i.test(v.lang)) || null;
+    const p = v => { const n = v.name + " " + v.voiceURI; return (/natural|neural/i.test(n) ? 8 : /premium/i.test(n) ? 6 : /enhanced/i.test(n) ? 5 : /compact|espeak/i.test(n) ? -2 : 0) + (/^n[bo]/i.test(v.lang) ? 1 : 0); };
+    const norske = speechSynthesis.getVoices().filter(v => /^(nb|no|nn)([-_]|$)/i.test(v.lang)).sort((a, b) => p(b) - p(a));      // den mest naturlige først
+    this.stemme = norske[0] || null; this.reserve = norske.find(v => v.localService) || null;
   },
   si(t) {
     if (!OPPSETT.stemme || this.muted || !this.stemme) return;
-    const u = new SpeechSynthesisUtterance(t); u.voice = this.stemme; u.lang = this.stemme.lang; u.rate = .95; u.pitch = 1.1;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    const snakk = v => {
+      const u = this.ytring = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = .95;
+      u.onerror = e => { if (!v.localService && this.reserve && this.ytring === u && !["interrupted", "canceled"].includes(e.error)) snakk(this.reserve); };
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    };
+    const v = this.stemme.localService || navigator.onLine && !OPPSETT.navn.length ? this.stemme : this.reserve;      // navn sendes aldri til en stemme på nett
+    if (v) snakk(v);
   },
   mute(m) {
     this.muted = m; if (m && window.speechSynthesis) speechSynthesis.cancel();
@@ -426,7 +441,7 @@ function update(dt) {
   if (S.phase === "cheer") hi = p.x1 + 300;
   if (S.phase === "drive" && p.type === "stasjon") hi = p.x1 + 40;
   let blocked = null;
-  for (const o of S.obstacles) if (!o.gone && o.x > T.x && T.x + F > o.x - o.r) { hi = Math.min(hi, o.x - o.r - F); blocked = o; }
+  for (const o of S.obstacles) if (!o.gone && o.x > T.x && T.x + F > o.x - o.r - 2) { hi = Math.min(hi, o.x - o.r - F); blocked = o; }
   if (T.x < lo) { T.x = lo; T.v = Math.max(0, T.v); }
   if (T.x > hi) { if (T.v > 120) { S.shake = .15; Lyd.tone(160, 90, .12, "sine", .3); } T.x = Math.max(hi, T.x - 900 * dt); T.v = Math.min(0, T.v); }
   T.wheel += T.v * dt / 25;
@@ -711,8 +726,8 @@ function drawSpray() {
   g.beginPath(); g.moveTo(c.x, c.y); g.quadraticCurveTo(mx, my, t.x, t.y); g.strokeStyle = "#6cc3dc"; g.lineWidth = 22; g.stroke(); g.strokeStyle = "#d8f3f7"; g.lineWidth = 10;
   g.setLineDash([26, 20]); g.lineDashOffset = -klokke * 520; g.stroke(); g.setLineDash([]);
 }
-function drawParts() {
-  for (const q of S.parts) {
+function drawParts(liste = S.parts) {
+  for (const q of liste) {
     const k = 1 - q.t / q.life; g.globalAlpha = q.kind === "s" ? k * .6 : Math.min(1, k * 2);
     if (q.kind === "k") { g.save(); g.translate(q.x, q.y); g.rotate(q.rot + q.t * 5); g.fillStyle = q.col; g.fillRect(-q.size / 2, -q.size / 4, q.size, q.size / 2 * Math.abs(Math.cos(q.t * 7)) + 2); g.restore(); }
     else if (q.kind === "h") heart(q.x, q.y, q.size, q.col); else circ(q.x, q.y, q.size, q.col);
@@ -785,13 +800,419 @@ function draw() {
 S.places.push(makeStation(-250)); S.places[0].x1 = 310; S.startX = 60; S.cam = T.x - VW * .32;
 
 /* ============================================================
-   SPILLENE I KASSA
+   SPILL 2: MONSTERVERKSTED
+   Et egg blir til et monster i sju steg, og så danser det sammen med de forrige.
+   ============================================================ */
+/* ---------- Deler ---------- */
+const stjerne = (x, y, r, c) => { const p = []; for (let k = 0; k < 10; k++) { const q = k % 2 ? r * .5 : r; p.push([x + Math.sin(k * TAU / 10) * q, y - Math.cos(k * TAU / 10) * q]); } poly(p, c, r * .3); };
+/* form: omrisset, med bunnen av kroppen i y = 0. ansikt, topp og arm sier hvor delene festes, lb er beinlengden, tone gjør opptak lyse eller mørke */
+const KROPPER = [
+  { bein: "to", lb: 34, ansikt: -158, topp: -238, b: 62, arm: [108, -112], tone: .82, form() { g.ellipse(0, -122, 124, 120, 0, 0, TAU); } },
+  { bein: "to", lb: 46, ansikt: -212, topp: -276, b: 44, arm: [72, -128], tone: .7, form() { g.roundRect(-82, -280, 164, 280, 82); } },
+  { bein: "fugl", lb: 58, ansikt: -168, topp: -246, b: 40, arm: [96, -108], tone: 1.2, form() { g.moveTo(0, 0); g.bezierCurveTo(-150, 0, -150, -96, -100, -150); g.bezierCurveTo(-76, -190, -78, -250, 0, -250); g.bezierCurveTo(78, -250, 76, -190, 100, -150); g.bezierCurveTo(150, -96, 150, 0, 0, 0); } },
+  { bein: "fire", lb: 28, ansikt: -146, topp: -212, b: 74, arm: [110, -92], tone: .6, form() { g.roundRect(-118, -216, 236, 216, 48); } },
+  { bein: "store", lb: 30, ansikt: -156, topp: -246, b: 58, arm: [118, -112], tone: 1.4, sky: true, form() { for (let i = 0; i < 13; i++) { const a = i * TAU / 13, x = Math.cos(a) * 96, y = -124 + Math.sin(a) * 94; g.moveTo(x + 34, y); g.arc(x, y, 34, 0, TAU); } g.moveTo(100, -124); g.arc(0, -124, 100, 0, TAU); } },
+  { bein: "blekk", lb: 52, ansikt: -156, topp: -244, b: 60, arm: [108, -104], tone: 1.6, form() { g.moveTo(-118, -14); g.lineTo(-118, -130); g.bezierCurveTo(-118, -288, 118, -288, 118, -130); g.lineTo(118, -14); for (let i = 0; i < 4; i++) g.arc(88.5 - i * 59, -14, 29.5, 0, Math.PI); } },
+];
+const FARGER = [
+  { c: "#7cc47c", m: "#a9dda0", s: "prikker" }, { c: "#55bcc0", m: "#8ed9d6", s: "striper" }, { c: "#f093ab", m: "#ffbccb", s: "hjerter" },
+  { c: "#f4a25c", m: "#d98242", s: "flekker" }, { c: "#b79ae6", m: "#dcc8fa", s: "stjerner" }, { c: "#f4cf63", m: "#e5ac3d", s: "sikksakk" },
+];
+const UFARGET = { c: "#e9e2d4", m: "#e9e2d4", s: "" };
+function drawMonstret(f) {      // tegnes innenfor omrisset av kroppen
+  const c = f.m;
+  if (f.s === "prikker") for (let r = 0; r < 6; r++) for (let k = -3; k < 4; k++) circ(k * 58 + (r % 2) * 29, -20 - r * 50, 13, c);
+  if (f.s === "striper") for (let r = 0; r < 6; r++) { g.strokeStyle = c; g.lineWidth = 20; g.beginPath(); g.moveTo(-150, -8 - r * 54); g.quadraticCurveTo(0, 26 - r * 54, 150, -8 - r * 54); g.stroke(); }
+  if (f.s === "hjerter") for (let r = 0; r < 5; r++) for (let k = -2; k < 3; k++) heart(k * 72 + (r % 2) * 36, -24 - r * 60, 13, c);
+  if (f.s === "flekker") for (let i = 0; i < 9; i++) ell(-110 + (i % 3) * 105 + hash(i) * 30, -30 - Math.floor(i / 3) * 95 - hash(i + 9) * 40, 20 + hash(i + 3) * 16, 16 + hash(i + 5) * 10, c, hash(i) * 3);
+  if (f.s === "stjerner") for (let r = 0; r < 5; r++) for (let k = -2; k < 3; k++) stjerne(k * 74 + (r % 2) * 37, -24 - r * 60, 14, c);
+  if (f.s === "sikksakk") for (let r = 0; r < 6; r++) { g.strokeStyle = c; g.lineWidth = 13; g.beginPath(); for (let x = -6; x < 7; x++) g.lineTo(x * 25, -12 - r * 54 + (x % 2 ? 12 : -12)); g.stroke(); }
+}
+function oye(x, y, r, o) {
+  const lokk = blunk(o.seed || 0) ? 1 : o.lokk ?? .12;
+  ell(x, y, r, r * 1.1, "#fffdf8"); circ(x + o.lx * r * .4, y + r * .06 + o.ly * r * .4, r * .54, "#2c2440"); circ(x + o.lx * r * .4 + r * .2, y - r * .16 + o.ly * r * .4, r * .18, "#fff");
+  if (lokk > .02) { g.save(); g.beginPath(); g.ellipse(x, y, r * 1.06, r * 1.17, 0, 0, TAU); g.clip(); g.fillStyle = o.d; g.fillRect(x - r * 1.2, y - r * 1.25, r * 2.4, r * 2.5 * lokk); g.restore(); }
+}
+const OYNE = [
+  o => oye(0, -4, 46, o),
+  o => { oye(-33, 0, 29, o); oye(33, 0, 29, o); },
+  o => { oye(-50, 10, 21, o); oye(50, 10, 21, o); oye(0, -14, 28, o); },
+  o => { for (const q of [-1, 1]) { const x = q * 46 + Math.sin(klokke * 2.4 + q) * 5; g.strokeStyle = o.d; g.lineWidth = 15; g.beginPath(); g.moveTo(q * 24, 26); g.quadraticCurveTo(q * 26, -34, x, -84); g.stroke(); oye(x, -92, 29, o); } },
+  o => { for (const [x, y, r] of [[-52, -8, 17], [-20, -26, 15], [18, -24, 19], [54, -4, 15], [-16, 14, 20], [26, 18, 15]]) oye(x, y, r, o); },
+  o => { oye(-34, 0, 25, o); oye(34, 0, 25, o); g.strokeStyle = "#4b4562"; g.lineWidth = 8; for (const q of [-1, 1]) { g.beginPath(); g.arc(q * 34, 0, 32, 0, TAU); g.stroke(); } line(-4, -6, 4, -6, 8, "#4b4562"); },
+];
+function gap(w, h) { g.fillStyle = "#6d2a3c"; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(0, h * .16, w, 0); g.bezierCurveTo(w * .95, h * 1.32, -w * .95, h * 1.32, -w, 0); g.closePath(); g.fill(); }
+const TANN = "#fffaf0";
+const MUNNER = [     // a = hvor åpen munnen er, 0 til 1
+  a => { const h = 24 + a * 38; gap(40, h); ell(0, h * .82, 17, h * .16, "#ee8f8f"); rr(8, 1, 17, 17, [2, 2, 6, 6], TANN); },
+  a => { const h = 42 + a * 24; gap(58, h); ell(0, h * .84, 26, h * .15, "#ee8f8f"); for (let i = -2; i < 3; i++) poly([[i * 19 - 7, 5 - i * i], [i * 19 + 7, 5 - i * i], [i * 19, 18 - i * i]], TANN, 4); },
+  a => { const h = 20 + a * 34; gap(38, h); rr(-6, h * .45, 30, 44 + a * 8, 15, "#ee8f8f"); line(9, h * .45 + 8, 9, h * .45 + 28, 3, "#d06f78"); },
+  a => { const h = 10 + a * 46; gap(46, h); for (const q of [-1, 1]) poly([[q * 34 - 8, h * .5 + 6], [q * 34 + 8, h * .5 + 6], [q * 36, -18]], TANN, 5); },
+  a => { const n = 8, h = a * 34, z = (i, s) => [-52 + i * 13, (i % 2 ? 9 : -5) + s]; const p = []; for (let i = 0; i <= n; i++) p.push(z(i, -h * .2)); for (let i = n; i >= 0; i--) p.push(z(i, h)); poly(p, "#6d2a3c", 9); },
+  a => { const r = 14 + a * 15; ell(0, 8, r + 11, r + 10, "#d96b80"); ell(0, 8, r, r, "#6d2a3c"); },
+];
+const ARMER = [      // tegnes mot høyre, speiles for den andre siden
+  (c, d) => { line(-20, 0, 44, 0, 34, d); for (const a of [-.6, 0, .6]) circ(56 + Math.cos(a) * 14, Math.sin(a) * 22, 10, d); circ(50, 0, 20, d); },
+  (c, d) => { const v = Math.sin(klokke * 3) * 8; g.strokeStyle = d; g.lineWidth = 23; g.beginPath(); g.moveTo(-20, 0); g.bezierCurveTo(40, -36 + v, 86, -28, 112, 26 + v); g.stroke(); circ(114, 32 + v, 21, d); circ(100, 48 + v, 8, d); circ(116, 55 + v, 8, d); circ(131, 46 + v, 8, d); },
+  (c, d) => { line(-20, 0, 58, 0, 32, d); for (const a of [-.55, 0, .55]) { const x = 66 + Math.cos(a) * 9, y = Math.sin(a) * 26; poly([[x, y - 7], [x + 32, y * 1.5], [x, y + 7]], TANN, 5); } circ(58, 0, 23, d); },
+  (c, d) => { const v = Math.sin(klokke * 5) * 7; g.fillStyle = d; g.beginPath(); g.moveTo(-24, 26); g.quadraticCurveTo(30, -92, 134, -74 + v); g.quadraticCurveTo(112, -44, 118, -14 + v); g.quadraticCurveTo(88, -20, 78, 16); g.quadraticCurveTo(52, 4, 34, 38); g.closePath(); g.fill(); sting(() => { g.moveTo(0, 6); g.quadraticCurveTo(44, -62, 116, -64 + v); }); },
+  (c, d) => { const v = Math.sin(klokke * 3.4) * 16; g.strokeStyle = d; g.lineWidth = 27; g.beginPath(); g.moveTo(-20, 0); g.bezierCurveTo(36, 34, 58, -52, 108, -24 + v); g.stroke(); g.lineWidth = 16; g.beginPath(); g.moveTo(104, -26 + v); g.quadraticCurveTo(136, -8 + v, 122, 14 + v); g.stroke(); for (const [x, y] of [[20, 13], [44, 6], [68, -12]]) circ(x, y, 5.5, "#ffffff70"); },
+  (c, d) => { line(-20, 0, 60, 0, 17, d); rr(50, -18, 18, 36, 8, "#fffaf0"); circ(84, 0, 26, "#fffaf0"); for (const a of [-1, -.35, .3]) line(84, 0, 84 + Math.cos(a) * 40, Math.sin(a) * 40, 19, "#fffaf0"); line(80, 6, 74, 34, 18, "#fffaf0"); sting(() => { g.arc(82, 0, 14, .4, 2.4); }, "#cbbfae", 3); },
+];
+const PYNT = [       // midt på toppen av hodet, b = halve bredden
+  b => { for (const q of [-1, 1]) { g.save(); g.translate(q * b, 16); g.scale(q, 1); g.fillStyle = "#fff0cf"; g.beginPath(); g.moveTo(-20, 6); g.quadraticCurveTo(0, -30, 34, -66); g.quadraticCurveTo(46, -14, 16, 14); g.closePath(); g.fill(); line(-2, -12, 18, 0, 5, "#e3c48e"); line(12, -30, 30, -20, 5, "#e3c48e"); g.restore(); } },
+  b => { for (const q of [-1, 1]) { const x = q * b * 1.05 + Math.sin(klokke * 3 + q) * 8; g.strokeStyle = "#4b4562"; g.lineWidth = 7; g.beginPath(); g.moveTo(q * b * .4, 14); g.quadraticCurveTo(q * b * .4, -34, x, -62); g.stroke(); circ(x, -66, 17, q < 0 ? "#ff8a80" : "#ffd97a"); circ(x - 5, -72, 5, "#ffffffa0"); } },
+  () => { poly([[-52, 14], [-58, -46], [-28, -18], [0, -60], [28, -18], [58, -46], [52, 14]], "#ffd060", 8); rr(-55, 2, 110, 20, 8, "#efb23c"); circ(0, 11, 8, "#ff8a80"); circ(-32, 11, 6, "#7fd0d8"); circ(32, 11, 6, "#7fd0d8"); for (const [x, y] of [[-58, -48], [0, -64], [58, -48]]) circ(x, y, 8, "#fff0b8"); },
+  () => { poly([[-44, 16], [44, 16], [6, -88]], "#ff8a80", 8); for (const [x, y, c] of [[-16, 2, "#ffe9a8"], [16, -4, "#a8e0e4"], [2, -30, "#ffe9a8"], [10, -56, "#a8e0e4"]]) circ(x, y, 7, c); circ(6, -92, 16, "#fffaf0"); },
+  () => { ["#ff8a80", "#ffb85c", "#ffe07a", "#8fd6a0", "#7fc4ea"].forEach((c, i) => { const q = i - 2, v = Math.sin(klokke * 3 + i) * .06; g.save(); g.translate(q * 19, 14 + q * q * 2); g.rotate(q * .26 + v); ell(0, -30, 15, 42 - Math.abs(q) * 5, c); g.restore(); }); },
+  () => { g.fillStyle = "#6aa9e0"; g.beginPath(); g.arc(0, 18, 56, Math.PI, 0); g.fill(); poly([[-14, 18], [0, -38], [14, 18]], "#ffd97a", 3); rr(-60, 10, 120, 15, 7, "#4c86c0"); line(0, -38, 0, -56, 7, "#4b4562"); const w = Math.cos(klokke * 9) * 44; ell(w / 2, -58, Math.abs(w / 2) + 5, 9, "#ff8a80"); ell(-w / 2, -58, Math.abs(w / 2) + 5, 9, "#ffd97a"); circ(0, -58, 6, "#4b4562"); },
+];
+const PYNT_BAK = [true, true, false, false, true, false];      // horn, antenner og hår stikker opp bak hodet
+const LYDER = [
+  { t: 1, spill(d) { Lyd.tone(200, 62, 1, "sawtooth", .5, d); Lyd.tone(150, 50, 1, "square", .3, d); Lyd.sus(.9, 420, .4, d); } },                                                        // brøl
+  { t: .9, spill(d) { for (let i = 0; i < 7; i++) Lyd.tone(980 - i * 45, 760 - i * 40, .09, "triangle", .3, d + i * .12); } },                                                            // fnis
+  { t: .8, spill(d) { for (let i = 0; i < 14; i++) Lyd.tone(150 - i * 3 + (i % 2) * 24, 95, .06, "sawtooth", .5, d + i * .05); } },                                                        // rap
+  { t: .7, spill(d) { for (let i = 0; i < 3; i++) Lyd.tone(1300, 2300, .13, "sine", .25, d + i * .2); } },                                                                                 // pip
+  { t: .8, spill(d) { for (let i = 0; i < 12; i++) Lyd.tone(120 + Math.sin(i) * 26, 72, .055, "square", .42, d + i * .055); Lyd.sus(.5, 240, .3, d); } },                                    // promp
+  { t: .5, spill(d) { Lyd.tone(180, 760, .16, "triangle", .35, d); Lyd.tone(760, 210, .34, "triangle", .35, d + .15); } },                                                                // boing, eller mikrofonen
+];
+const kanTaOpp = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+const MIK = 5;
+const STEG = [
+  { n: "kropp", sier: "Nå lager vi et monster! Hvordan skal det se ut?" },
+  { n: "farge", sier: "Hvilken farge skal monsteret ha?" },
+  { n: "oyne", sier: "Monsteret trenger øyne!" },
+  { n: "munn", sier: "Hva slags munn skal det ha?" },
+  { n: "armer", sier: "Nå trenger det armer!" },
+  { n: "pynt", sier: "Hva skal det ha på hodet?" },
+  { n: "lyd", sier: "Hva sier monsteret?" + (kanTaOpp ? " Trykk på mikrofonen, så lager dere lyden selv!" : "") },
+];
+const plopp = t => t === undefined || t >= 1 ? 1 : 1 - Math.cos(t * 13) * Math.exp(-5.5 * t);      // vokser fram med litt sprett
+
+function drawBein(k, d, c) {
+  const L = k.lb, v = Math.sin(klokke * 2.2) * 1.5;
+  if (k.bein === "to") for (const q of [-1, 1]) { line(q * 40, -16, q * 42, L - 10, 30, d); ell(q * 50, L - 9, 30, 13, d); }
+  if (k.bein === "fire") for (const x of [-84, -30, 30, 84]) { line(x, -16, x, L - 12, 34, d); ell(x, L - 8, 22, 10, d); }
+  if (k.bein === "store") for (const q of [-1, 1]) { line(q * 44, -20, q * 46, L - 14, 30, d); ell(q * 62, L - 13, 50, 19, d); for (let i = 0; i < 3; i++) circ(q * (76 + i * 14), L - 7, 7, "#ffffff50"); }
+  if (k.bein === "fugl") for (const q of [-1, 1]) { line(q * 38, -10, q * 40, L - 6, 11, "#f2a44b"); for (const a of [-24, 0, 24]) line(q * 40, L - 10, q * 40 + a, L - 2, 10, "#f2a44b"); }
+  if (k.bein === "blekk") for (let i = 0; i < 4; i++) { const x = -88 + i * 59, s = Math.sin(klokke * 3 + i * 1.4) * 10; g.strokeStyle = i % 2 ? c : d; g.lineWidth = 34; g.beginPath(); g.moveTo(x, -20); g.quadraticCurveTo(x + s, L * .5, x - s * .8 + v, L - 17); g.stroke(); }
+}
+/* (x, y) er gulvet under monsteret. o: rot, sx, sy, arm [venstre, høyre] (0 = rett ut, 1 = opp), gap (munnen), lx/ly (blikket), pop (nye deler) */
+function drawMonster(m, x, y, s, o = {}) {
+  const k = KROPPER[m.kropp], f = FARGER[m.farge] || UFARGET, c = f.c, d = shade(c, .82), pop = o.pop || {}, seed = o.seed || 0;
+  const del = (dx, dy, t, fn) => { const q = plopp(t); g.save(); g.translate(dx, dy); g.scale(q, q); fn(); g.restore(); };
+  g.save(); g.translate(x, y); g.scale(s * (o.sx ?? 1), s * (o.sy ?? 1)); g.rotate(o.rot || 0); const kp = plopp(pop.kropp); g.scale(kp, kp); g.translate(0, -k.lb);
+  drawBein(k, d, c);
+  if (m.armer != null) [-1, 1].forEach((q, i) => { g.save(); g.translate(q * k.arm[0], k.arm[1]); const p = plopp(pop.armer); g.scale(q * p, p); g.rotate(-(o.arm ? o.arm[i] : -.62 + Math.sin(klokke * 1.8 + seed) * .07)); ARMER[m.armer](c, d); g.restore(); });
+  const pynt = () => del(0, k.topp, pop.pynt, () => PYNT[m.pynt](k.b));
+  if (m.pynt != null && PYNT_BAK[m.pynt]) pynt();
+  g.fillStyle = c; g.beginPath(); k.form(); g.fill();
+  g.save(); g.beginPath(); k.form(); g.clip();
+  const fp = plopp(pop.farge); if (f.s) { g.save(); g.translate(0, -120); g.scale(fp, fp); g.translate(0, 120); drawMonstret(f); g.restore(); }
+  ell(30, 8, 150, 34, "#2a1f4a14"); ell(-k.b * .7, k.topp + 44, 42, 20, "#ffffff2e", -.5); g.restore();
+  if (!k.sky) { g.save(); g.translate(0, k.topp / 2); g.scale(.9, .92); g.translate(0, -k.topp / 2); sting(() => k.form(), "#ffffff78", 3.4); g.restore(); }
+  if (m.pynt != null && !PYNT_BAK[m.pynt]) pynt();
+  if (m.munn != null) { ell(-k.b * .5 - 34, k.ansikt + 52, 15, 10, "#ef6d7d48"); ell(k.b * .5 + 34, k.ansikt + 52, 15, 10, "#ef6d7d48"); del(0, k.ansikt + 58, pop.munn, () => MUNNER[m.munn](clamp(o.gap || 0, 0, 1))); }
+  if (m.oyne != null) del(0, k.ansikt, pop.oyne, () => OYNE[m.oyne]({ lx: o.lx || 0, ly: o.ly || 0, d, seed }));
+  g.restore();
+}
+function drawEgg(x, y, s, rist = 0) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.rotate(Math.sin(klokke * 2) * .03 + Math.sin(klokke * 34) * .12 * rist);
+  g.fillStyle = "#fbf1dc"; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-128, 0, -112, -226, 0, -226); g.bezierCurveTo(112, -226, 128, 0, 0, 0); g.fill();
+  for (const [a, b, r, c] of [[-46, -52, 17, "#a5dac4"], [40, -36, 13, "#f4c1c5"], [52, -96, 11, "#a5dac4"], [-20, -190, 13, "#c8bfe4"], [34, -168, 10, "#f7c98a"], [-4, -28, 9, "#c8bfe4"]]) circ(a, b, r, c);
+  g.save(); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-128, 0, -112, -226, 0, -226); g.bezierCurveTo(112, -226, 128, 0, 0, 0); g.clip();
+  poly([[-110, -116], [-74, -134], [-46, -122], [-20, -140], [8, -124], [36, -140], [66, -122], [110, -132], [110, -106], [70, -94], [42, -106], [14, -90], [-14, -104], [-42, -90], [-72, -104], [-110, -88]], "#3b3560", 4); g.restore();
+  const o = { lx: Math.sin(klokke * .8) * .9, ly: 0, d: "#6b6494", lokk: .1 }; oye(-19, -116, 12, o); oye(17, -116, 12, o);
+  sting(() => { g.moveTo(-58, -34); g.quadraticCurveTo(0, 6, 60, -30); }, "#d9c8a6"); g.restore();
+}
+
+/* ---------- Lager for monstre og stemmer, bare på denne enheten ---------- */
+const Lager = {
+  aapen: null,
+  db() { return this.aapen ??= new Promise((ok, nei) => { const r = indexedDB.open("plopp", 1); r.onupgradeneeded = () => r.result.createObjectStore("opptak"); r.onsuccess = () => ok(r.result); r.onerror = () => nei(r.error); }); },
+  async kjor(modus, fn) { try { const d = await this.db(); return await new Promise((ok, nei) => { const r = fn(d.transaction("opptak", modus).objectStore("opptak")); r.onsuccess = () => ok(r.result); r.onerror = () => nei(r.error); }); } catch { return null; } },
+  les() { try { return JSON.parse(localStorage.getItem("plopp-monstre")) || []; } catch { return []; } },
+  skriv(l) { try { localStorage.setItem("plopp-monstre", JSON.stringify(l)); } catch { } },
+};
+
+/* ---------- Tilstand ---------- */
+const M = {
+  fase: "bygg", steg: 0, m: null, pop: {}, fly: [], parts: [], venner: [], svar: [], lyder: new Map(), aapen: new Map(),
+  t: 0, idle: 0, vent: 0, kil: 0, rist: 0, dansT: 0, note: 0, trinn: 0, ulmer: 0, opptak: null, mikNei: 0, sprett: [0, 0, 0, 0, 0, 0], lx: 0, ly: 0,
+};
+const gyldig = m => m && typeof m.id === "string" && STEG.every(s => Number.isInteger(m[s.n]) && m[s.n] >= 0 && m[s.n] < 6);
+const valgt = () => M.m[STEG[M.steg].n] != null || M.fly.some(f => f.steg === M.steg);
+const ferdigTil = () => { const i = STEG.findIndex(s => M.m[s.n] == null); return i < 0 ? STEG.length : i; };      // hvor langt på snora man kan hoppe
+function scene() { const hoy = VH > 950, s = hoy ? 1.3 : 1, gulv = hoy ? VH * .68 : VH - 132; return { x: VW / 2, gulv, s, cy: gulv - 262 * s + TOPP * .4 }; }
+const VR = 69;
+function valgPos(i) {
+  const c = scene(), rad = i % 3, q = i < 3 ? -1 : 1, b = clamp(VW / 1100, 1, 1.18);
+  return { x: c.x + q * [318, 414, 312][rad] * b, y: c.cy - 8 + (rad - 1) * 148 * (c.s > 1 ? 1.25 : 1) + Math.sin(klokke * 1.4 + i * 1.7) * 6 };
+}
+const snorPos = i => ({ x: VW / 2 - 270 + i * 540 / STEG.length, y: 48 + TOPP });
+const nyttPos = () => { const c = scene(); return { x: c.x - 414 * clamp(VW / 1100, 1, 1.18), y: c.cy - 128 }; };
+const vennPos = i => { const c = scene(), q = i % 2 ? 1 : -1, n = Math.floor(i / 2); return { x: c.x + q * (255 + n * 150), y: c.gulv - 34 - n * 40, s: .5 * c.s }; };
+const venner = () => M.venner.filter(v => v.id !== M.m.id).slice(-4);
+
+function mpart(o) { if (M.parts.length < 400) M.parts.push({ vx: 0, vy: 0, g: 0, life: 1, t: 0, size: 6, col: "#fff", kind: "o", rot: rnd(0, 6), ...o }); }
+function gnist(x, y, n = 16) { for (let i = 0; i < n; i++) { const a = i / n * TAU, v = rnd(120, 300); mpart({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 200, life: rnd(.5, 1), size: rnd(4, 10), col: pick(["#ffe9a8", "#ffffff", "#a8e0e4", "#ffbccb"]) }); } }
+function mkonfetti(n) { for (let i = 0; i < n; i++) mpart({ x: rnd(0, VW), y: rnd(-160, -10), vx: rnd(-40, 40), vy: rnd(120, 300), g: 60, life: rnd(2, 3.6), size: rnd(8, 15), kind: "k", col: pick(["#ff8a80", "#ffd97a", "#8fd6a0", "#7fc4ea", "#c8a8f0"]) }); }
+
+/* ---------- Lyd ---------- */
+function monsterLyd(m, delay = 0) {      // spiller lyden og åpner munnen imens
+  let t = .5; const o = m.lyd === MIK && M.lyder.get(m.id), fart = KROPPER[m.kropp ?? 0].tone;
+  if (o) {
+    t = o.data.length / o.rate / fart;
+    if (Lyd.ctx) { o.buf ??= (() => { const b = Lyd.ctx.createBuffer(1, o.data.length, o.rate); b.getChannelData(0).set(o.data); return b; })(); const s = Lyd.ctx.createBufferSource(), a = Lyd.ctx.createGain(); s.buffer = o.buf; s.playbackRate.value = fart; a.gain.value = .9; s.connect(a); a.connect(Lyd.master); s.start(Lyd.ctx.currentTime + delay); }
+  } else { const l = LYDER[m.lyd ?? 1]; t = l.t; l.spill(delay); }
+  M.aapen.set(m.id, { fra: M.t + delay, til: M.t + delay + t });
+}
+const munnen = m => { const a = M.aapen.get(m.id); return a && M.t >= a.fra && M.t < a.til ? .55 + .45 * Math.abs(Math.sin((M.t - a.fra) * 14)) : 0; };
+function klipp(buf) {      // fjerner stillhet og gjør opptaket passe høyt, null hvis det ikke er noe der
+  const inn = buf.getChannelData(0), n = Math.round(buf.sampleRate * .02); let maks = 0, a = -1, b = 0;
+  for (const v of inn) maks = Math.max(maks, Math.abs(v));
+  if (maks < .012) return null;
+  for (let i = 0; i < inn.length; i++) if (Math.abs(inn[i]) > maks * .12) { if (a < 0) a = i; b = i; }
+  a = Math.max(0, a - n); b = Math.min(inn.length, b + n * 4);
+  const ut = inn.slice(a, b), l = Math.min(n, ut.length >> 1);
+  for (let i = 0; i < ut.length; i++) ut[i] *= .85 / maks;
+  for (let i = 0; i < l; i++) { ut[i] *= i / l; ut[ut.length - 1 - i] *= i / l; }
+  return { rate: buf.sampleRate, data: ut };
+}
+async function taOpp() {
+  if (M.opptak || !Lyd.ctx) return;
+  const o = M.opptak = { fase: "spor", t: 0 }, m = M.m, as = navigator.audioSession; let strom, klokkeslett;
+  window.speechSynthesis?.cancel();
+  try {
+    if (as) as.type = "play-and-record";                                   // iPad gir ikke mikrofon i vanlig avspillingsmodus
+    strom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+    if (M.opptak !== o) return;
+    const biter = [], r = new MediaRecorder(strom), ferdig = new Promise((ok, nei) => { r.onstop = ok; r.onerror = nei; });
+    r.ondataavailable = e => { if (e.data.size) biter.push(e.data); };
+    o.stopp = () => { if (r.state !== "inactive") r.stop(); };
+    r.start(); o.fase = "tar"; o.t = 0; klokkeslett = setTimeout(o.stopp, OPPSETT.opptakstid * 1000);
+    await ferdig; strom.getTracks().forEach(t => t.stop()); if (as) as.type = "playback"; await Lyd.ctx.resume();
+    const lyd = klipp(await Lyd.ctx.decodeAudioData(await new Blob(biter, { type: r.mimeType }).arrayBuffer()));
+    if (M.opptak !== o) return;
+    if (!lyd) { M.mikNei = 1.2; Lyd.si("Jeg hørte ingenting. Prøv en gang til!"); return; }
+    M.lyder.set(m.id, lyd); Lager.kjor("readwrite", s => s.put({ rate: lyd.rate, data: lyd.data }, m.id));
+    m.lyd = MIK; M.idle = 0; M.kil = 1; gnist(scene().x, scene().cy); monsterLyd(m);
+  } catch { if (M.opptak === o) { M.mikNei = 1.2; Lyd.tone(300, 180, .3, "triangle", .25); } }
+  finally { clearTimeout(klokkeslett); strom?.getTracks().forEach(t => t.stop()); if (as) as.type = "playback"; Lyd.ctx.resume(); if (M.opptak === o) M.opptak = null; }
+}
+function avbrytOpptak() { const o = M.opptak; M.opptak = null; o?.stopp?.(); }
+
+const LAATER = [
+  { mel: [523, 0, 659, 784, 659, 0, 523, 0, 587, 0, 698, 880, 784, 0, 0, 0], bass: [131, 131, 196, 196, 147, 147, 98, 98] },
+  { mel: [392, 440, 523, 0, 523, 440, 392, 0, 440, 523, 587, 659, 523, 0, 523, 0], bass: [131, 165, 196, 165, 175, 147, 131, 131] },
+  { mel: [440, 0, 523, 440, 0, 587, 523, 0, 440, 0, 392, 330, 440, 0, 0, 0], bass: [110, 110, 131, 131, 98, 98, 110, 110] },
+];
+const S8 = .22;                                  // en åttedel i sekunder
+function musikk() {
+  while (M.note * S8 < M.dansT + .1) {
+    const i = M.note % 16, l = LAATER[M.m.farge % 3], d = Math.max(0, M.note * S8 - M.dansT), oktav = Math.floor(M.note / 32) % 2 ? 2 : 1;
+    Lyd.tone(l.mel[i] * oktav, l.mel[i] * oktav, .26, "triangle", .13, d);
+    if (i % 2 === 0) { Lyd.tone(l.bass[i / 2], l.bass[i / 2], .3, "triangle", .24, d); Lyd.tone(140, 45, .13, "sine", i % 4 ? .16 : .34, d); }
+    else Lyd.sus(.05, 6500, .06, d);
+    M.note++;
+  }
+}
+
+/* ---------- Handlinger ---------- */
+function nyttMonster() {
+  avbrytOpptak();
+  M.m = { id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36) }; for (const s of STEG) M.m[s.n] = null;
+  M.fase = "bygg"; M.pop = {}; M.fly = []; M.svar = []; M.rist = .6; M.ulmer = 0; gaaTil(0);
+}
+function gaaTil(i) {
+  if (i > ferdigTil()) return void (M.rist = M.kil = .5, Lyd.tone(300, 240, .12, "triangle", .2));
+  M.idle = 0; M.vent = .4; M.fly = M.fly.filter(f => f.steg !== i);
+  if (i === STEG.length) return dans();
+  M.fase = "bygg"; M.steg = i; M.sprett = M.sprett.map((_, k) => -k * .06); Lyd.tone(500, 900, .12, "sine", .2); Lyd.si(STEG[i].sier);
+}
+function velg(i) {
+  if (M.opptak?.fase === "tar") return;
+  M.idle = 0; if (M.opptak) avbrytOpptak();
+  if (M.steg === 6 && i === MIK && kanTaOpp) return void taOpp();
+  const p = valgPos(i); M.fly = M.fly.filter(f => f.steg !== M.steg); M.fly.push({ steg: M.steg, i, x: p.x, y: p.y, t: 0 }); M.sprett[i] = -.5;
+  Lyd.tone(420 + i * 60, 1200, .09, "sine", .32);
+}
+function land(f) {
+  const c = scene(), n = STEG[f.steg].n; M.m[n] = f.i; M.pop[n] = 0; M.kil = Math.max(M.kil, .7); gnist(c.x, c.cy + 20);
+  if (n === "kropp") for (let i = 0; i < 12; i++) mpart({ x: c.x + rnd(-60, 60), y: c.gulv - rnd(40, 200), vx: rnd(-260, 260), vy: rnd(-420, -120), g: 900, life: 1.1, size: rnd(14, 30), kind: "k", col: pick(["#fbf1dc", "#fbf1dc", "#a5dac4", "#f4c1c5"]) });
+  if (n === "lyd") monsterLyd(M.m); else { Lyd.tone(300, 760, .1, "sine", .35); Lyd.tone(760, 520, .14, "triangle", .25, .09); }
+}
+function dans() {
+  M.fase = "dans"; M.dansT = 0; M.note = 0; M.trinn = Math.floor(Math.random() * 5); M.ulmer = 0; mkonfetti(110);
+  M.venner = M.venner.filter(v => v.id !== M.m.id).concat({ ...M.m });
+  for (const v of M.venner.splice(0, Math.max(0, M.venner.length - 5))) { M.lyder.delete(v.id); Lager.kjor("readwrite", s => s.delete(v.id)); }
+  Lager.skriv(M.venner); Lyd.melodi([523, 659, 784, 1047], .08);
+  const n = OPPSETT.navn; Lyd.si("Monsteret er ferdig! Nå danser vi" + (n.length ? ", " + n.join(" og ") : "") + "!");
+}
+function brol() {      // monsteret brøler, og vennene svarer etter tur
+  if (M.ulmer > 0) return; M.ulmer = .5; M.kil = 1; monsterLyd(M.m); const c = scene(); gnist(c.x, c.cy - 40, 26);
+  M.svar = venner().map((v, i) => ({ v, t: .75 + i * .45 }));
+}
+
+/* ---------- Oppdatering ---------- */
+function mUpdate(dt) {
+  M.t += dt; M.idle += dt; M.rist = Math.max(0, M.rist - dt); M.kil = Math.max(0, M.kil - dt * 1.5); M.vent = Math.max(0, M.vent - dt); M.ulmer = Math.max(0, M.ulmer - dt); M.mikNei = Math.max(0, M.mikNei - dt);
+  for (const k in M.pop) M.pop[k] += dt; M.sprett = M.sprett.map(v => Math.min(1, v + dt * 1.8));
+  if (M.opptak) M.opptak.t += dt;
+  const ta = M.opptak?.fase === "tar", dir = (inp.rightEdge ? 1 : 0) - (inp.leftEdge ? 1 : 0);
+  if (M.fase === "bygg") {
+    if (dir && !ta) {
+      const n = M.steg === 6 && kanTaOpp ? 5 : 6, f = M.fly.find(f => f.steg === M.steg), na = f ? f.i : M.m[STEG[M.steg].n];
+      velg(na == null ? (dir > 0 ? 0 : n - 1) : na >= n ? (dir > 0 ? 0 : n - 1) : (na + dir + n) % n);
+    }
+    if (inp.bigEdge && !ta && !M.vent) {
+      if (valgt()) { M.fly.filter(f => f.steg === M.steg).forEach(land); M.fly = []; gaaTil(M.steg + 1); }
+      else { M.vent = .4; const c = scene(); gnist(c.x, c.cy, 24); velg(Math.floor(Math.random() * (M.steg === 6 && kanTaOpp ? 5 : 6))); }
+    }
+  } else {
+    M.dansT += dt; musikk();
+    if (dir) { M.idle = 0; M.trinn = (M.trinn + dir + 5) % 5; Lyd.tone(500, 900, .1, "sine", .2); }
+    if (inp.bigEdge) { M.idle = 0; brol(); }
+    for (const s of M.svar) { s.t -= dt; if (s.t <= 0) monsterLyd(s.v); } M.svar = M.svar.filter(s => s.t > 0);
+  }
+  for (const f of M.fly) { f.t += dt / .3; if (f.t >= 1) land(f); } M.fly = M.fly.filter(f => f.t < 1);
+  for (const q of M.parts) { q.t += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; } M.parts = M.parts.filter(q => q.t < q.life);
+  // monsteret ser på det som skjer
+  const c = scene(), til = M.opptak ? valgPos(MIK) : M.fly[0] ? valgPos(M.fly[0].i) : inp.ptr || { x: c.x + Math.sin(M.t * .6) * 300, y: c.cy }, k = 1 - Math.exp(-dt * 7);
+  M.lx = lerp(M.lx, clamp((til.x - c.x) / 260, -1, 1), k); M.ly = lerp(M.ly, clamp((til.y - c.cy) / 260, -1, 1), k);
+  const big = $("big"), mode = mModus(); if (big.dataset.mode !== mode) big.dataset.mode = mode;
+  const ned = inp.big || [...inp.keys].some(k => !k.startsWith("Arrow"));
+  big.classList.toggle("hint", !ned && !M.opptak && (M.fase === "dans" ? M.dansT > 1 && M.dansT < 7 : valgt() ? M.idle > .8 : M.idle > 9)); big.classList.toggle("down", ned);
+  for (const [k, a] of [["left", "ArrowLeft"], ["right", "ArrowRight"]]) { $(k).classList.remove("hint"); $(k).classList.toggle("down", inp[k] || inp.keys.has(a)); }
+  inp.bigEdge = false;
+}
+const mModus = () => M.fase === "dans" ? "brol" : !M.m || !valgt() ? "trylle" : M.steg === 6 ? "dans" : "videre";
+function mTrykk(p) {
+  const naer = (q, r) => Math.hypot(p.x - q.x, p.y - q.y) < r, c = scene();
+  if (M.opptak?.fase === "tar") return;
+  for (let i = 0; i <= STEG.length; i++) if (naer(snorPos(i), 38)) return void (M.opptak && avbrytOpptak(), gaaTil(i));
+  if (M.fase === "bygg") { for (let i = 0; i < 6; i++) if (naer(valgPos(i), VR * 1.12)) return velg(i); }
+  else {
+    if (naer(nyttPos(), 84)) return nyttMonster();
+    for (const [i, v] of venner().entries()) { const q = vennPos(i); if (Math.abs(p.x - q.x) < 80 * c.s && p.y > q.y - 170 * c.s && p.y < q.y + 20) { M.idle = 0; return void monsterLyd(v); } }
+  }
+  if (Math.abs(p.x - c.x) < 170 * c.s && p.y > c.gulv - 330 * c.s && p.y < c.gulv + 20) {      // kile
+    M.kil = 1; if (M.m.kropp == null) { M.rist = .5; Lyd.tone(700, 500, .06, "triangle", .3); Lyd.tone(700, 500, .06, "triangle", .3, .12); } else monsterLyd(M.m);
+    for (let i = 0; i < 5; i++) mpart({ x: p.x, y: p.y, vx: rnd(-90, 90), vy: rnd(-210, -70), g: 120, life: rnd(.7, 1.2), size: rnd(8, 14), kind: "h", col: pick(["#ff8fb0", "#ffbccb"]) });
+  }
+}
+
+/* ---------- Tegning ---------- */
+function positur(trinn, b, i = 0) {      // dansetrinnene, b = taktslag
+  const s = Math.sin(b * Math.PI), h = Math.abs(s);
+  if (trinn === 0) return { dy: -h * 74, sy: 1 + (h - .4) * .12, sx: 1 - (h - .4) * .1, arm: [h * 1.5 - .4, h * 1.5 - .4] };
+  if (trinn === 1) { const q = Math.cos(b * Math.PI / 2); return { sx: Math.sign(q || 1) * Math.max(.12, Math.abs(q)), dy: -h * 16, arm: [.2, .2] }; }
+  if (trinn === 2) return { rot: s * .2, dy: -Math.abs(Math.cos(b * Math.PI)) * 12, arm: [s * 1.1, -s * 1.1] };
+  if (trinn === 3) return { sy: 1 + s * .14, sx: 1 - s * .11, arm: [.7 + s * .6, .7 - s * .6] };
+  return { dx: Math.sin(b * Math.PI / 4) * (i ? 26 : 105), rot: Math.cos(b * Math.PI / 4) * .1, dy: -h * 30, arm: [s, -s] };
+}
+function tegnRom() {
+  const c = scene(), fest = M.fase === "dans" ? Math.min(1, M.dansT) : 0;
+  g.fillStyle = "#6460a6"; g.fillRect(0, 0, VW, VH); circ(c.x, c.cy, 470, "#ffffff0c"); circ(c.x, c.cy, 330, "#ffffff10");
+  for (let i = 0; i < 14; i++) { const x = hash(i + 200) * VW, y = 120 + hash(i + 230) * (c.gulv - 220); stjerne(x, y, 7 + hash(i) * 7, "#ffffff1c"); }
+  // vimpler på en snor
+  const vy = x => 104 + TOPP + Math.sin(x / VW * Math.PI * 3) ** 2 * 34; sting(() => { for (let x = 0; x <= VW; x += 22) x ? g.lineTo(x, vy(x)) : g.moveTo(x, vy(x)); }, "#ffffff70", 3);
+  for (let i = 0, n = Math.round(VW / 74); i < n; i++) { const x = (i + .5) * VW / n, y = vy(x); poly([[x - 17, y], [x + 17, y], [x + Math.sin(klokke * 1.6 + i) * 3, y + 34]], ["#ffd97a", "#7fcad0", "#f4a6a0", "#a5dac4"][i % 4] + "b0", 5); }
+  if (fest) {      // rolige lyskjegler og en glitrekule i tråd
+    ["#ffd97a", "#7fcad0", "#ff9fb4"].forEach((f, i) => { const x = VW * (.18 + i * .32), a = Math.sin(klokke * .8 + i * 2) * 240; g.globalAlpha = .17 * fest; poly([[x - 16, 0], [x + 16, 0], [c.x + a + 150 + (i - 1) * 190, c.gulv + 20], [c.x + a - 150 + (i - 1) * 190, c.gulv + 20]], f); }); g.globalAlpha = 1;
+    const kx = c.x + 205, ky = lerp(-80, 178 + TOPP, fest); line(kx, 0, kx, ky, 3, "#ffffff90"); circ(kx, ky, 42, "#cfd3f0"); g.save(); g.beginPath(); g.arc(kx, ky, 42, 0, TAU); g.clip(); for (let r = -2; r < 3; r++) for (let k = -3; k < 4; k++) rr(kx + k * 17 + ((klokke * 12) % 17) - 7, ky + r * 17 - 7, 13, 13, 3, ["#ffffffb0", "#ffd97a90", "#7fcad090", "#ff9fb490"][((k + r) % 4 + 4) % 4]); g.restore();
+  }
+  takket(c.gulv - 46, "#8a78bd", 0, 30, 14); takket(c.gulv + 62, "#7767ab", 0, 30, 14);
+  // scenen
+  const w = 226 * c.s; ell(c.x + 6, c.gulv + 26, w + 8, 52, "#2a1f4a38"); ell(c.x, c.gulv + 22, w, 48, "#c4695c"); ell(c.x, c.gulv + 6, w, 48, "#ee9584"); g.setLineDash([9, 9]); g.strokeStyle = "#ffffff90"; g.lineWidth = 3; g.beginPath(); g.ellipse(c.x, c.gulv + 6, w - 16, 38, 0, 0, TAU); g.stroke(); g.setLineDash([]);
+}
+const sky = (x, y, s, c) => { for (const [a, b, r] of [[0, 0, 20], [21, 6, 15], [-21, 7, 14], [6, -12, 15]]) circ(x + a * s, y + b * s, r * s, c); };
+function ikonDel(steg, i, m) {      // bildet i en boble med radius 69
+  const f = FARGER[m?.farge] || UFARGET, o = { lx: 0, ly: 0, d: shade(f.c, .82), seed: i * 1.3, lokk: .1 };
+  g.save();
+  if (steg === 0) drawMonster({ kropp: i }, 0, 50, i === 1 ? .31 : .37);
+  if (steg === 1) drawMonster({ kropp: m?.kropp ?? 0, farge: i }, 0, 50, m?.kropp === 1 ? .31 : .37);
+  if (steg === 2) { const z = i === 3 ? .56 : .72; g.translate(0, i === 3 ? 26 : 0); g.scale(z, z); OYNE[i](o); }
+  if (steg === 3) { g.translate(0, -14); g.scale(.86, .86); MUNNER[i](.15); }
+  if (steg === 4) { for (const q of [-1, 1]) { g.save(); g.translate(q * 16, 6); g.scale(q * .4, .4); g.rotate(-.25); ARMER[i](f.c, shade(f.c, .72)); g.restore(); } ell(0, 8, 25, 28, f.c); }
+  if (steg === 5) { const z = i < 2 ? .6 : .76; g.translate(0, 22); g.scale(z, z); PYNT[i](42); }
+  if (steg === 6) {
+    const bue = (x, y, c, q = 1) => { for (let k = 1; k < 4; k++) { g.strokeStyle = c; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 9 + k * 9, q > 0 ? -.6 : Math.PI - .6, q > 0 ? .6 : Math.PI + .6); g.stroke(); } };
+    if (i === 0) { g.scale(.8, .8); g.translate(0, -28); MUNNER[1](1); }
+    if (i === 1) { circ(0, 0, 40, "#ffd97a"); g.strokeStyle = "#4a2b35"; g.lineWidth = 6; for (const q of [-1, 1]) { g.beginPath(); g.arc(q * 16, -6, 9, Math.PI + .2, -.2); g.stroke(); } g.translate(0, 8); g.scale(.6, .6); gap(36, 34); }
+    if (i === 2) { g.translate(-20, 6); g.scale(.9, .9); MUNNER[5](.5); sky(48, -20, .9, "#a9dda0"); }
+    if (i === 3) { circ(-10, 6, 27, "#ffd97a"); circ(-2, -1, 5, "#2c2440"); poly([[14, 0], [32, 7], [14, 13]], "#f2a44b", 4); ell(-20, 12, 13, 8, "#f0bf55", -.3); bue(22, 6, "#fffaf0"); }
+    if (i === 4) { sky(8, 4, 1.25, "#f0c79a"); sky(-34, 22, .55, "#f0c79a"); g.strokeStyle = "#4a2b35"; g.lineWidth = 5; for (const q of [-1, 1]) { g.beginPath(); g.arc(8 + q * 11, 0, 6, Math.PI + .2, -.2); g.stroke(); } }
+    if (i === 5 && !kanTaOpp) { g.strokeStyle = "#fffaf0"; g.lineWidth = 8; g.beginPath(); for (let k = 0; k <= 60; k++) g.lineTo(Math.cos(k * .42) * 24, 34 - k * 1.1 + Math.sin(k * .42) * 8); g.stroke(); circ(0, -36, 13, "#ff8a80"); }
+    if (i === 5 && kanTaOpp) { rr(-15, -44, 30, 54, 15, "#fffaf0"); for (let k = 0; k < 3; k++) line(-6, -30 + k * 11, 6, -30 + k * 11, 4, "#e08a80"); g.strokeStyle = "#fffaf0"; g.lineWidth = 7; g.beginPath(); g.arc(0, -6, 26, .1, Math.PI - .1); g.stroke(); line(0, 21, 0, 36, 7, "#fffaf0"); line(-15, 37, 15, 37, 7, "#fffaf0"); }
+  }
+  g.restore();
+}
+function drawValg() {
+  const f = FARGER[M.m.farge] || UFARGET, na = M.m[STEG[M.steg].n];
+  for (let i = 0; i < 6; i++) {
+    if (M.fly.some(q => q.steg === M.steg && q.i === i)) continue;
+    const p = valgPos(i), v = plopp(Math.max(0, M.sprett[i])), mik = M.steg === 6 && i === MIK && kanTaOpp, o = mik && M.opptak; if (M.sprett[i] <= 0) continue;
+    const r = VR * v * (o ? 1.12 + Math.sin(klokke * 9) * .04 : 1), x = p.x + (mik && M.mikNei ? Math.sin(klokke * 40) * 7 * M.mikNei : 0);
+    if (na === i) circ(x, p.y, r + 10, "#ffe9a8");
+    if (o?.fase === "tar") { g.strokeStyle = "#ffffff50"; g.lineWidth = 13; g.beginPath(); g.arc(x, p.y, r + 13, 0, TAU); g.stroke(); g.strokeStyle = "#ffe07a"; g.beginPath(); g.arc(x, p.y, r + 13, -TAU / 4, -TAU / 4 + TAU * Math.max(0, 1 - o.t / OPPSETT.opptakstid)); g.stroke(); for (let k = 0; k < 2; k++) { const w = (klokke * .9 + k * .5) % 1; g.globalAlpha = (1 - w) * .5; circ(x, p.y, r + 20 + w * 46, "#ffffff40"); g.globalAlpha = 1; } }
+    boble(x, p.y, r, mik ? "#e2574a" : M.steg === 5 ? "#8f8bd0" : M.steg === 6 ? "#7fb9cf" : M.steg < 2 || M.steg === 4 ? "#a9b4e6" : f.c, () => { g.scale(r / 69, r / 69); ikonDel(M.steg, i, M.m); });
+  }
+  for (const q of M.fly) { const c = scene(), e = q.t * q.t, r = VR * lerp(1, .55, e); boble(lerp(q.x, c.x, e), lerp(q.y, c.cy, e) - Math.sin(q.t * Math.PI) * 70, r, "#ffffff50", () => { g.scale(r / 69, r / 69); ikonDel(q.steg, q.i, M.m); }); }
+}
+function drawSnor() {
+  const a = snorPos(0), b = snorPos(STEG.length), til = ferdigTil(), na = M.fase === "dans" ? STEG.length : M.steg;
+  sting(() => { g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); }, "#ffffffc0", 5);
+  for (let i = 0; i <= STEG.length; i++) {
+    const p = snorPos(i), r = 29 + (i === na ? 5 + Math.sin(klokke * 5) * 2.5 : 0), nadd = i <= til;
+    if (i === na) circ(p.x, p.y, r + 6, "#ffe9a8");
+    boble(p.x, p.y, r, i < til ? "#7cc490" : nadd ? "#8f9be0" : "#ffffff30", () => {
+      g.globalAlpha = nadd ? 1 : .55; const s = r / 69; g.scale(s, s);
+      if (i === STEG.length) { ell(-20, 30, 15, 11, "#fff", -.3); ell(28, 20, 15, 11, "#fff", -.3); line(-7, 28, -7, -32, 8, "#fff"); line(41, 18, 41, -42, 8, "#fff"); line(-7, -32, 41, -42, 13, "#fff"); }
+      else if (i === 1) { g.fillStyle = "#ffd97a"; g.beginPath(); g.moveTo(0, -46); g.bezierCurveTo(-52, 14, -34, 44, 0, 44); g.bezierCurveTo(34, 44, 52, 14, 0, -46); g.fill(); }
+      else if (i === 6) { poly([[-38, -14], [-18, -14], [6, -36], [6, 36], [-18, 14], [-38, 14]], "#fff", 7); g.strokeStyle = "#fff"; g.lineWidth = 8; for (const q of [18, 34]) { g.beginPath(); g.arc(6, 0, q, -.7, .7); g.stroke(); } }
+      else ikonDel(i, [0, 0, 1, 1, 5, 2][i], { farge: 0 });
+      g.globalAlpha = 1;
+    });
+  }
+}
+function mDraw() {
+  if (!M.m) return;
+  const c = scene(), dansing = M.fase === "dans", b = M.dansT / (S8 * 2); tegnRom();
+  if (dansing) venner().forEach((v, i) => { const p = vennPos(i), q = positur((M.trinn + (i % 2)) % 5, b, 1), inn = Math.min(1, M.dansT * 1.5 - i * .15); if (inn <= 0) return; ell(p.x, p.y, 62 * c.s, 9, "#2a1f4a30"); drawMonster(v, p.x + (q.dx || 0), p.y + (q.dy || 0) * .45 + (1 - inn) * -260, p.s * inn, { ...q, gap: munnen(v), lx: p.x < c.x ? .7 : -.7, seed: i + 1 }); });
+  const k = Math.sin(M.kil * 22) * M.kil, pust = Math.sin(klokke * 2.2) * .012;
+  if (M.m.kropp == null) drawEgg(c.x, c.gulv + 16, c.s * 1.12, M.rist);
+  else {
+    const q = dansing ? positur(M.trinn, b) : { sy: 1 + pust, sx: 1 - pust }; ell(c.x + (q.dx || 0) * c.s, c.gulv + 14, 104 * c.s * (1 + (q.dy || 0) / 260), 15, "#2a1f4a30");
+    const arm = q.arm || (M.kil > .05 && M.m.armer != null ? [.5 + k, .5 - k] : undefined);
+    drawMonster(M.m, c.x + (q.dx || 0) * c.s, c.gulv + 14 + (q.dy || 0) * c.s, c.s, { ...q, arm, sx: (q.sx ?? 1) * (1 - k * .07), sy: (q.sy ?? 1) * (1 + k * .07), gap: munnen(M.m), lx: M.lx, ly: M.ly, pop: M.pop });
+  }
+  if (!dansing) drawValg();
+  else { const p = nyttPos(), s = plopp(Math.max(0, M.dansT - 2.5)); if (M.dansT > 2.5) boble(p.x, p.y + Math.sin(klokke * 1.5) * 7, 78 * s, "#a5dac4", () => { drawEgg(-8, 56, .48 * s, 0); line(38, -46, 38, -18, 9, "#fff"); line(24, -32, 52, -32, 9, "#fff"); }); }
+  drawParts(M.parts); drawSnor();
+  if (!inp.ptr && !M.opptak) {
+    if (!dansing && !valgt() && M.idle > 4) { const p = valgPos(M.steg === 6 ? MIK : 1); drawHand({ x0: p.x + 70, y0: p.y + 120, x1: p.x + 8, y1: p.y + 22 }); }
+    if (dansing && M.dansT > 18 && M.idle > 8) { const p = nyttPos(); drawHand({ x0: p.x + 80, y0: p.y + 130, x1: p.x + 8, y1: p.y + 26 }); }
+  }
+}
+(async () => {      // henter vennene fra forrige gang, og sletter opptak ingen monstre bruker
+  M.venner = Lager.les().filter(gyldig).slice(-5);
+  for (const id of await Lager.kjor("readonly", s => s.getAllKeys()) || []) {
+    if (!M.venner.some(v => v.id === id) && M.m?.id !== id) Lager.kjor("readwrite", s => s.delete(id));
+    else { const o = await Lager.kjor("readonly", s => s.get(id)); if (o?.data && !M.lyder.has(id)) M.lyder.set(id, o); }
+  }
+})();
+
+/* ============================================================
+   SPILLENE I PLOPP
    Et nytt spill legges til her, og får automatisk sin egen boble.
      farge   bakgrunnen i boblen
      ikon    tegner bildet i boblen, med midten i (0, 0) og radius r
      start   kjøres når boblen trykkes, stopp når man går tilbake
      update  regner ut neste bilde (dt = sekunder), draw tegner det
-     pek     kalles når noen trykker på selve scenen
+     pek     kalles når den første fingeren trykker på selve scenen
+     trykk   kalles for hver finger, så flere kan trykke samtidig
+     modus   ikonet på den store knappen når spillet åpnes
    ============================================================ */
 const SPILL = [
   {
@@ -810,6 +1231,13 @@ const SPILL = [
       if (o) { o.home ??= o.x; o.gx = wx - o.x; o.gy = wy - o.y; inp.grab = o; inp.ptrDrag = "log"; Lyd.tone(200, 260, .1, "triangle", .25); }
     },
   },
+  {
+    id: "monster", farge: "#8d88d0",
+    ikon(r) { ell(0, r * .82, r * .9, r * .3, "#ee9584"); drawMonster({ kropp: 0, farge: 0, oyne: 0, munn: 0, armer: 0, pynt: 0 }, 0, r * .8, r / 226, { arm: [.5 + Math.sin(klokke * 3) * .25, .5 - Math.sin(klokke * 3) * .25], lx: Math.sin(klokke * .7) * .8, seed: 2 }); },
+    start() { if (!M.m) nyttMonster(); else if (M.fase === "bygg") gaaTil(M.steg); },
+    stopp() { avbrytOpptak(); M.fly = []; M.svar = []; release(); },
+    update: mUpdate, draw: mDraw, trykk: mTrykk, modus: mModus,
+  },
 ];
 
 /* ---------- Startsiden ---------- */
@@ -818,7 +1246,7 @@ const Meny = {
   valgtBoble() { return this.b.find(b => b.spill === SPILL[this.valgt]); },
   init() {
     const n = SPILL.length;
-    SPILL.forEach((s, i) => this.b.push({ spill: s, r: n > 3 ? 120 : 172, hx: (i - (n - 1) / 2) * (n > 3 ? .21 : .29), hy: n > 2 ? (i % 2 ? .1 : -.08) : 0 }));
+    SPILL.forEach((s, i) => this.b.push({ spill: s, r: n > 3 ? 120 : 172, hx: (i - (n - 1) / 2) * (n > 3 ? .21 : .33), hy: n > 2 ? (i % 2 ? .1 : -.08) : 0 }));
     const plass = [[-.33, -.22], [.32, -.2], [-.37, .2], [.35, .22], [-.21, .34], [.165, -.345]];
     OPPSETT.dyr.slice(0, 6).forEach((k, i) => this.b.push({ dyr: k, r: 74 - (i % 3) * 7, hx: plass[i][0], hy: plass[i][1], farge: ["#f7dca6", "#c8bfe4", "#a9cbe8", "#f4c1c5", "#c2e6d4", "#dbe3a8"][i] }));
     for (let i = 0; i < 12; i++) this.b.unshift({ tom: true, r: 12 + hash(i) * 26, hx: hash(i + 20) - .5, y0: hash(i + 50) });
@@ -844,8 +1272,6 @@ const Meny = {
   draw() {
     g.fillStyle = "#e98b78"; g.fillRect(0, 0, VW, VH);
     circ(VW * .12, VH * .1, 330, "#ffffff0f"); circ(VW * .9, VH * .95, 420, "#ffffff0f"); circ(VW / 2, VH / 2, 300, "#ffffff12");
-    g.font = "900 92px 'Arial Rounded MT Bold','Trebuchet MS',sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
-    g.fillStyle = "#ffffff30"; g.fillText(OPPSETT.tittel, VW / 2, VH - 33); g.fillStyle = "#d9775f"; g.fillText(OPPSETT.tittel, VW / 2, VH - 36);
     for (const b of this.b) if (!b.borte) {
       if (b.tom) { boble(b.x, b.y, b.r, "#ffffff1c"); continue; }
       const p = Math.sin(b.sprett * 20) * b.sprett * .1, r = b.r * (1 + p + (b.spill ? Math.sin(klokke * 2.2 + b.seed) * .02 : 0));
@@ -874,7 +1300,7 @@ Meny.init();
 
 /* ---------- Bytte mellom startside og spill: boblen vokser til hele skjermen ---------- */
 const V = { k: 0, til: 0, spill: null };
-function aapne(s) { if (V.til) return; V.spill = s; V.til = 1; document.body.dataset.scene = "spill"; Lyd.tone(260, 900, .4, "sine", .25); wake(); s.start(); }
+function aapne(s) { if (V.til) return; V.spill = s; V.til = 1; document.body.dataset.scene = "spill"; Lyd.tone(260, 900, .4, "sine", .25); wake(); s.start(); $("big").dataset.mode = s.modus?.() || "sirene"; }
 function lukk() { if (!V.til) return; V.til = 0; V.spill.stopp(); window.speechSynthesis?.cancel(); document.body.dataset.scene = "meny"; Meny.idle = 0; Lyd.tone(900, 260, .35, "sine", .2); }
 const iSpill = () => V.til === 1 && V.k === 1;
 
@@ -887,17 +1313,17 @@ addEventListener("keydown", e => {
   const arrow = e.key === "ArrowLeft" || e.key === "ArrowRight";
   if (!V.til) { if (arrow) { Meny.valgt = (Meny.valgt + (e.key === "ArrowRight" ? 1 : SPILL.length - 1)) % SPILL.length; Lyd.tone(520, 700, .08, "sine", .2); } else aapne(SPILL[Meny.valgt]); return; }
   if (!iSpill()) return;
-  if (!arrow) inp.bigEdge = true; inp.keys.add(arrow ? e.key : e.code || e.key);      // alle andre taster er den store knappen
+  if (!arrow) inp.bigEdge = true; else inp[e.key === "ArrowLeft" ? "leftEdge" : "rightEdge"] = true; inp.keys.add(arrow ? e.key : e.code || e.key);      // alle andre taster er den store knappen
 });
 addEventListener("keyup", e => { inp.keys.delete(e.key); inp.keys.delete(e.code); if (!e.ctrlKey) e.preventDefault(); });
-function release() { inp.keys.clear(); inp.left = inp.right = inp.big = inp.bigEdge = false; inp.ptr = inp.grab = inp.ptrId = null; }
+function release() { inp.keys.clear(); inp.left = inp.right = inp.big = inp.leftEdge = inp.rightEdge = inp.bigEdge = false; inp.ptr = inp.grab = inp.ptrId = null; }
 addEventListener("blur", release);
 document.addEventListener("visibilitychange", () => { if (document.hidden) { release(); Lyd.ctx?.suspend(); window.speechSynthesis?.cancel(); } else { Lyd.ctx?.resume(); wake(); } });
 addEventListener("contextmenu", e => e.preventDefault());
 
 for (const k of ["left", "right", "big"]) {
   const b = $(k), ids = new Set();
-  b.addEventListener("pointerdown", e => { e.preventDefault(); if (!iSpill()) return; try { b.setPointerCapture(e.pointerId); } catch { } ids.add(e.pointerId); inp[k] = true; if (k === "big") inp.bigEdge = true; });
+  b.addEventListener("pointerdown", e => { e.preventDefault(); if (!iSpill()) return; try { b.setPointerCapture(e.pointerId); } catch { } ids.add(e.pointerId); inp[k] = inp[k + "Edge"] = true; });
   const up = e => { ids.delete(e.pointerId); if (!ids.size) inp[k] = false; };
   for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(t, up);
 }
@@ -905,7 +1331,8 @@ const pos = e => ({ x: e.clientX / SC, y: e.clientY / SC });
 cv.addEventListener("pointerdown", e => {
   Lyd.start(); Lyd.ctx?.resume();
   if (!V.til) { if (V.k === 0) Meny.trykk(pos(e)); return; }
-  if (!iSpill() || inp.ptrId !== null) return;
+  if (!iSpill()) return;
+  V.spill.trykk?.(pos(e)); if (inp.ptrId !== null) return;
   try { cv.setPointerCapture(e.pointerId); } catch { }
   inp.ptrId = e.pointerId; inp.ptr = pos(e); V.spill.pek?.();
 });
@@ -937,14 +1364,14 @@ async function wake() { try { await navigator.wakeLock?.request("screen"); } cat
 
 /* ---------- Kjør! ---------- */
 let last = performance.now(), treg = 0;
-const spill = window.spill = { S, V, Meny, inp, update, draw, pause: false };     // for feilsøking i konsollen
+const spill = window.spill = { S, M, V, Meny, inp, update, draw, pause: false };     // for feilsøking i konsollen
 function frame(now) {
   const ms = now - last, dt = Math.min(.05, Math.max(0, ms / 1000)); last = now;
   if (ms < 200) treg = Math.max(0, treg + (ms > 24 ? 1 : -1));
   if (treg > 90 && skarphet > 1) { skarphet = skarphet > 1.5 ? 1.5 : 1; treg = 0; resize(); }
   if (!spill.pause) {
     klokke += dt; V.k = approach(V.k, V.til, dt * 1.7);
-    if (V.k < 1) Meny.update(dt); else V.spill.update(dt);
+    if (V.k < 1) Meny.update(dt); else { V.spill.update(dt); inp.leftEdge = inp.rightEdge = false; }
   }
   if (V.k < 1) Meny.draw();
   if (V.k > 0) {
