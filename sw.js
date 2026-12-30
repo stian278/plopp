@@ -21,8 +21,11 @@ async function hentAlt() {
 }
 async function seEtterNy() { if (await hentAlt()) for (const c of await self.clients.matchAll()) c.postMessage("ny versjon"); }
 
-/* «se» kommer når appen hentes fram igjen, og hvert kvarter mens den er framme */
-self.addEventListener("message", e => { if (e.data === "se") e.waitUntil(seEtterNy().catch(() => { })); });
+/* «se» kommer når appen hentes fram igjen, og hvert kvarter mens den er framme. «hent» kommer fra knappen på siden for voksne */
+self.addEventListener("message", e => {
+  if (e.data === "se") e.waitUntil(seEtterNy().catch(() => { }));
+  if (e.data === "hent") e.waitUntil(hentAlt().then(ny => e.source.postMessage(ny ? "hentet ny" : "har siste"), () => e.source.postMessage("fikk ikke hentet")));
+});
 
 self.addEventListener("install", e => e.waitUntil(hentAlt().then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil((async () => {
