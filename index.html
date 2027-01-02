@@ -56,6 +56,10 @@
   .btn[hidden] { display: none; }
   .liten > svg { width: 46%; height: 46%; }
   #back { left: calc(18px * var(--u)); width: calc(76px * var(--u)); height: calc(76px * var(--u)); }
+  /* hjem til Ranselen: bare på startsiden, og aldri mindre enn 76 px */
+  #tilhylla { left: max(calc(18px * var(--u)), env(safe-area-inset-left, 0px)); width: max(76px, calc(76px * var(--u))); height: max(76px, calc(76px * var(--u))); }
+  #tilhylla > svg { width: 54%; height: 54%; }
+  body:not([data-scene="meny"]) #tilhylla { opacity: 0; visibility: hidden; }
   #sound { right: calc(88px * var(--u)); }
   #full { right: calc(18px * var(--u)); }
   #sound .off { display: none; }
@@ -107,6 +111,8 @@
 
 <button class="btn liten i-spill" id="back" tabindex="-1" aria-label="Tilbake til startsiden">
   <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><path d="M64 14 28 50l36 36"/></svg></button>
+<a class="btn liten" id="tilhylla" href="../" tabindex="-1" draggable="false" aria-label="Tilbake til Ranselen" hidden>
+  <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M10 50 50 14l40 36"/><path d="M24 52v34h17V64h18v22h17V52L50 29z" fill="currentColor" stroke-width="7"/></svg></a>
 <button class="btn kjor i-spill" id="left" tabindex="-1" aria-label="Pil venstre">
   <svg viewBox="0 0 100 100"><path d="M58 18 22 50l36 32V64h22V36H58z" fill="currentColor" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/></svg>
   <i class="tast"><svg viewBox="0 0 20 20"><path d="M14 3 5 10l9 7z" fill="#5b5170"/></svg></i></button>
@@ -3198,6 +3204,7 @@ for (const s of SPILL) for (const [m, i] of Object.entries(s.ikoner || {})) {
 }
 
 /* ---------- Startsiden ---------- */
+$("tilhylla").hidden = !new URLSearchParams(location.search).has("hylle");      // åpnet fra Ranselen, den felles startsiden
 const Meny = {
   idle: 0, valgt: 0, b: [], drops: [],
   valgtBoble() { return this.b.find(b => b.spill === SPILL[this.valgt]); },
@@ -3213,6 +3220,11 @@ const Meny = {
     this.b.filter(b => b.spill).forEach((b, i) => { const rad = Math.floor(i / kol), ant = Math.min(kol, n - rad * kol); b.r = r; b.hx = (i % kol - (ant - 1) / 2) * mx / VW + (rad % 2 ? 1 : -1) * .008; b.hy = ((rad - (rader - 1) / 2) * my + (i % 2 ? 9 : -9)) / VH + .01; });
     const plass = hoy ? [[-.36, -.42], [.02, -.44], [.36, -.4], [-.34, .42], [-.05, .44], [.23, VH > 1900 ? .36 : .42]] : [[-.435, -.33], [.435, -.3], [-.438, .02], [.438, -.02], [-.435, .36], [.435, .26]];
     this.b.filter(b => b.dyr).forEach((b, i) => { b.r = hoy ? 80 - (i % 3) * 6 : 56 - (i % 3) * 4; b.hx = plass[i][0]; b.hy = plass[i][1]; });
+    const k = $("tilhylla").getBoundingClientRect(), h = this.hjem = k.width ? { x: (k.left + k.width / 2) / SC, y: (k.top + k.height / 2) / SC, r: k.width / 2 / SC } : null;
+    if (h) {      // dyrene til venstre flytter seg ned, så hjem-knappen får hjørnet for seg selv
+      let y = h.y + h.r + 20;
+      for (const b of this.b.filter(b => b.dyr && b.hx < -.3 && b.hy < .3)) { b.hy = Math.max(b.hy, (y + b.r) / VH - .5); y = VH / 2 + b.hy * VH + b.r + 30; }
+    }
     this.forVW = VW; this.forVH = VH;
   },
   update(dt) {
@@ -3228,6 +3240,10 @@ const Meny = {
     for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) {
       const a = f[i], b = f[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, o = a.r + b.r + 6 - d;
       if (o > 0) { const m = a.r / (a.r + b.r), nx = dx / d, ny = dy / d; a.x -= nx * o * (1 - m); a.y -= ny * o * (1 - m); b.x += nx * o * m; b.y += ny * o * m; }
+    }
+    if (this.hjem) for (const b of f) {      // ingen bobler dytter seg inn under hjem-knappen
+      const h = this.hjem, dx = b.x - h.x, dy = b.y - h.y, d = Math.hypot(dx, dy) || 1, o = h.r + b.r + 6 - d;
+      if (o > 0) { b.x += dx / d * o; b.y += dy / d * o; }
     }
     for (const q of this.drops) { q.t += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
     this.drops = this.drops.filter(q => q.t < q.life);
@@ -3311,6 +3327,7 @@ addEventListener("pointerup", () => { if (Lyd.ctx && Lyd.ctx.state !== "running"
 for (const el of [cv, $("left"), $("right"), $("big")]) el.addEventListener("touchstart", e => e.preventDefault(), { passive: false });      // ingen lupe eller markering når små fingre holder lenge
 
 $("back").addEventListener("click", lukk);
+$("tilhylla").addEventListener("click", e => { if (V.til || V.k) e.preventDefault(); });      // ligger der pilen var, så et dobbelttrykk på pilen skal ikke gå helt ut
 const lydknapp = av => { Lyd.mute(av); $("sound").classList.toggle("muted", av); try { sessionStorage.setItem("plopp-lydav", av ? "1" : ""); } catch { } };      // huskes når appen laster seg på nytt
 $("sound").addEventListener("click", () => lydknapp(!Lyd.muted));
 try { if (sessionStorage.getItem("plopp-lydav")) lydknapp(true); } catch { }
@@ -3325,7 +3342,7 @@ $("full").addEventListener("click", async () => {
 async function wake() { try { await navigator.wakeLock?.request("screen"); } catch { } }
 
 /* ---------- App: lagrer hele spillet på enheten, så det virker uten nett, og bytter selv til ny versjon ---------- */
-const VERSJON = 8;      // økes med én i hver commit, og vises på siden for voksne
+const VERSJON = 9;      // økes med én i hver commit, og vises på siden for voksne
 let nyVersjon = false;
 function byttVersjon() { if (!nyVersjon || V.til || V.k || !$("voksen").hidden || D.fullscreenElement || D.webkitFullscreenElement) return; nyVersjon = false; location.reload(); }      // bare på startsiden, og ikke i fullskjerm, for den ville blitt lukket
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
